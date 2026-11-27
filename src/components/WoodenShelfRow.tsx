@@ -69,7 +69,7 @@ export function WoodenShelfRow({
       </div>
 
       {/* Recessed Mahogany Bay with Items Standing on the Wooden Plank */}
-      <div className="bookcase-bay px-4 pt-6 pb-0 sm:px-6">
+      <div className="bookcase-bay bookcase-wood px-4 pt-6 pb-0 sm:px-6">
         {displayItems.length === 0 ? (
           <div className="flex min-h-[168px] items-center justify-center pb-6 text-center text-[18px] text-wood-text/80">
             {searchActive
@@ -91,7 +91,7 @@ export function WoodenShelfRow({
                     type="button"
                     onClick={() => onSelectKnickKnack(shelf.id, item.id, item.kind)}
                     className={cn(
-                      "shelf-item-shadow group relative flex shrink-0 cursor-pointer flex-col items-center justify-end rounded-lg p-1 transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold",
+                      "shelf-item-shadow shelf-object-shadow group relative flex shrink-0 cursor-pointer flex-col items-center justify-end rounded-lg p-1 transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold",
                       viewMode === "spine" && "mx-1.5",
                     )}
                     aria-label={`${getKnickKnackLabel(item.kind)} — tap to move or remove`}
@@ -122,7 +122,7 @@ export function WoodenShelfRow({
       </div>
 
       {/* Thick Beveled Wooden Plank Ledge */}
-      <div className="wooden-plank-ledge wooden-plank-grain h-7 w-full sm:h-8" />
+      <div className="wooden-plank-ledge wooden-plank-grain shelf-plank-wood h-7 w-full sm:h-8" />
     </section>
   );
 }
