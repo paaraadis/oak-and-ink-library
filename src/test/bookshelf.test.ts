@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BOOK_COVER_URLS } from "@/data/bookCovers";
 import { ALL_BOOKS, JOE_HILL_BOOKS, THOMAS_HARRIS_BOOKS } from "@/data/otherAuthorsBooks";
 import { STEPHEN_KING_BOOKS } from "@/data/stephenKingBooks";
+import { classifyEditionTag } from "@/lib/editionCovers";
 import {
   assignBookToShelf,
   createInitialBookcaseState,
@@ -82,5 +83,23 @@ describe("Oak Bookcase catalog and collector logic", () => {
     expect(restored).not.toBeNull();
     expect(restored?.shelves.length).toBe(shifted.shelves.length);
     expect(parseBackupJson("not-json")).toBeNull();
+  });
+
+  it("classifies edition printings and preserves custom edition/uploaded covers in backup restore", () => {
+    expect(classifyEditionTag(1977, 1977)).toBe("1st Edition Era");
+    expect(classifyEditionTag(1980, 1977)).toBe("Early Printing");
+    expect(classifyEditionTag(2012, 1977)).toBe("Republication");
+    expect(classifyEditionTag(1978, 1977, "2nd printing")).toBe("2nd printing");
+
+    const state = createInitialBookcaseState();
+    state.records["sk-shining"] = {
+      status: "first-edition",
+      notes: "1977 Doubleday",
+      customCoverUrl: "data:image/jpeg;base64,abc123",
+      coverEditionLabel: "My Uploaded Photo",
+    };
+    const restored = parseBackupJson(JSON.stringify(state));
+    expect(restored?.records["sk-shining"]?.customCoverUrl).toBe("data:image/jpeg;base64,abc123");
+    expect(restored?.records["sk-shining"]?.coverEditionLabel).toBe("My Uploaded Photo");
   });
 });

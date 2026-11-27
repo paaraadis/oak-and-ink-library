@@ -33,6 +33,8 @@ export interface BookCatalogEntry {
 export interface BookUserRecord {
   status: EditionStatus;
   notes: string;
+  customCoverUrl?: string;
+  coverEditionLabel?: string;
 }
 
 export type ShelfItem =

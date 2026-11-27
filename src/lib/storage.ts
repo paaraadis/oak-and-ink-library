@@ -201,7 +201,18 @@ export function parseBackupJson(raw: string): BookcaseState | null {
         ? (rec["status"] as EditionStatus)
         : "not-owned";
       const notes = typeof rec["notes"] === "string" ? rec["notes"] : "";
-      records[bookId] = { status, notes };
+      const entry: BookUserRecord = { status, notes };
+      if (
+        typeof rec["customCoverUrl"] === "string" &&
+        (rec["customCoverUrl"].startsWith("https://") ||
+          rec["customCoverUrl"].startsWith("data:image/"))
+      ) {
+        entry.customCoverUrl = rec["customCoverUrl"];
+      }
+      if (typeof rec["coverEditionLabel"] === "string" && rec["coverEditionLabel"].trim()) {
+        entry.coverEditionLabel = rec["coverEditionLabel"].trim();
+      }
+      records[bookId] = entry;
     }
     const isLegacyV1 = obj["version"] === 1;
     const viewMode = isLegacyV1

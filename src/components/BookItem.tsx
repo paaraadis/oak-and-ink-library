@@ -10,7 +10,7 @@ interface BookCoverArtworkProps {
 }
 
 export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtworkProps) {
-  const coverUrl = BOOK_COVER_URLS[book.id];
+  const coverUrl = record?.customCoverUrl ?? BOOK_COVER_URLS[book.id];
   const [imgReady, setImgReady] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -144,7 +144,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const isNotOwned = record.status === "not-owned";
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
-  const coverUrl = BOOK_COVER_URLS[book.id];
+  const coverUrl = record.customCoverUrl ?? BOOK_COVER_URLS[book.id];
   const [spineImgReady, setSpineImgReady] = useState(false);
   const [spineImgFailed, setSpineImgFailed] = useState(false);
 

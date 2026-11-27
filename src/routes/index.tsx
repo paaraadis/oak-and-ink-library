@@ -165,6 +165,27 @@ function BookcaseHome() {
     }));
   };
 
+  const handleUpdateCover = (bookId: string, coverUrl: string | null, editionLabel?: string) => {
+    updateState((prev) => {
+      const existing = getBookRecord(prev, bookId);
+      const nextRecord = { status: existing.status, notes: existing.notes };
+      const updated = coverUrl
+        ? {
+            ...nextRecord,
+            customCoverUrl: coverUrl,
+            ...(editionLabel ? { coverEditionLabel: editionLabel } : {}),
+          }
+        : nextRecord;
+      return {
+        ...prev,
+        records: {
+          ...prev.records,
+          [bookId]: updated,
+        },
+      };
+    });
+  };
+
   const handleAssignShelf = (bookId: string, shelfId: string | null) => {
     updateState((prev) => assignBookToShelf(prev, bookId, shelfId));
   };
@@ -498,6 +519,7 @@ function BookcaseHome() {
         onClose={() => setSelectedBookId(null)}
         onUpdateStatus={handleUpdateStatus}
         onUpdateNotes={handleUpdateNotes}
+        onUpdateCover={handleUpdateCover}
         onAssignShelf={handleAssignShelf}
         onMoveBook={handleMoveItem}
       />

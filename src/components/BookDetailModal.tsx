@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Eye, ShoppingBag, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Eye, ImagePlus, ShoppingBag, XCircle } from "lucide-react";
 import { BookCoverArtwork } from "@/components/BookItem";
+import { CoverEditionModal } from "@/components/CoverEditionModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord, BookcaseShelf, EditionStatus } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ interface BookDetailModalProps {
   onClose: () => void;
   onUpdateStatus: (bookId: string, status: EditionStatus) => void;
   onUpdateNotes: (bookId: string, notes: string) => void;
+  onUpdateCover: (bookId: string, coverUrl: string | null, editionLabel?: string) => void;
   onAssignShelf: (bookId: string, shelfId: string | null) => void;
   onMoveBook: (shelfId: string, itemId: string, direction: -1 | 1) => void;
 }
@@ -25,13 +27,16 @@ export function BookDetailModal({
   onClose,
   onUpdateStatus,
   onUpdateNotes,
+  onUpdateCover,
   onAssignShelf,
   onMoveBook,
 }: BookDetailModalProps) {
   const [fullCoverOpen, setFullCoverOpen] = useState(false);
+  const [coverPickerOpen, setCoverPickerOpen] = useState(false);
 
   useEffect(() => {
     setFullCoverOpen(false);
+    setCoverPickerOpen(false);
   }, [book?.id]);
 
   if (!book || !record) return null;
@@ -82,14 +87,29 @@ export function BookDetailModal({
                     </>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setFullCoverOpen(true)}
-                  className="mt-3 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-frame bg-secondary px-4 py-2 text-[18px] font-bold text-foreground transition-colors hover:bg-accent"
-                >
-                  <Eye className="h-5 w-5" />
-                  View Full Cover
-                </button>
+                {record.coverEditionLabel && (
+                  <p className="mt-1.5 text-[16px] font-semibold text-primary">
+                    Cover shown: {record.coverEditionLabel}
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setFullCoverOpen(true)}
+                    className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-frame bg-secondary px-4 py-2 text-[18px] font-bold text-foreground transition-colors hover:bg-accent"
+                  >
+                    <Eye className="h-5 w-5" />
+                    View Full Cover
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCoverPickerOpen(true)}
+                    className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-2 border-primary bg-background px-4 py-2 text-[18px] font-bold text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <ImagePlus className="h-5 w-5" />
+                    Change Edition / Photo
+                  </button>
+                </div>
               </div>
             </div>
           </DialogHeader>
@@ -243,6 +263,14 @@ export function BookDetailModal({
           </button>
         </DialogContent>
       </Dialog>
+
+      <CoverEditionModal
+        open={coverPickerOpen}
+        book={book}
+        record={record}
+        onClose={() => setCoverPickerOpen(false)}
+        onSelectCover={onUpdateCover}
+      />
     </>
   );
 }
