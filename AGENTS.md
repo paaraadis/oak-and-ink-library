@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project Architecture
+
+- **Local-only bookcase state:** Keep all shelves, edition statuses, notes, and knick-knacks in browser `localStorage` via `src/lib/storage.ts` (hydrating inside `useEffect`) with JSON backup/restore — no backend accounts or login flow.
+- **Installable PWA:** Maintain manifest-only iPhone home-screen support (`public/manifest.webmanifest`, icons in `public/`, and Apple meta links in `src/routes/__root.tsx`) without adding a service worker.
