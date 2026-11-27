@@ -1,4 +1,6 @@
-import { ArrowLeft, ArrowRight, BookmarkCheck, Check, ShoppingBag, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Eye, ShoppingBag, XCircle } from "lucide-react";
+import { BookCoverArtwork } from "@/components/BookItem";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord, BookcaseShelf, EditionStatus } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,12 @@ export function BookDetailModal({
   onAssignShelf,
   onMoveBook,
 }: BookDetailModalProps) {
+  const [fullCoverOpen, setFullCoverOpen] = useState(false);
+
+  useEffect(() => {
+    setFullCoverOpen(false);
+  }, [book?.id]);
+
   if (!book || !record) return null;
 
   const shelfItemIndex = currentShelf
@@ -40,54 +48,51 @@ export function BookDetailModal({
   ];
 
   return (
-    <Dialog open={Boolean(book)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-2 border-wood-frame bg-card p-5 text-card-foreground sm:p-7">
-        <DialogHeader className="text-left">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div
-              className={cn(
-                "book-cover-texture relative flex h-[156px] w-[108px] shrink-0 flex-col justify-between overflow-hidden rounded-r-md rounded-l-[2px] border border-wood-dark/80 p-2.5 shadow-md",
-                book.cloth,
-              )}
-            >
-              <div className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-gold/45" />
-              {record.status === "first-edition" && (
-                <span className="gold-ribbon-badge absolute top-0 right-0 rounded-bl px-1.5 py-0.5 text-[11px] font-bold">
-                  1st
-                </span>
-              )}
-              {record.status === "placeholder" && (
-                <span className="absolute top-1.5 left-1.5 rounded border border-placeholder-border bg-placeholder px-1.5 py-0.5 text-[11px] font-bold text-placeholder-foreground">
-                  Placeholder
-                </span>
-              )}
-              <span className="relative z-[1] mt-5 line-clamp-3 font-serif text-[14px] leading-tight font-bold">
-                {book.title}
-              </span>
-              <span className="relative z-[1] text-[12px] font-semibold opacity-90">{book.year}</span>
-            </div>
+    <>
+      <Dialog open={Boolean(book)} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-2 border-wood-frame bg-card p-5 text-card-foreground sm:p-7">
+          <DialogHeader className="text-left">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="flex shrink-0 flex-col items-start gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFullCoverOpen(true)}
+                  className="shelf-item-shadow h-[176px] w-[118px] cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold"
+                  aria-label={`View full cover of ${book.title}`}
+                >
+                  <BookCoverArtwork book={book} record={record} size="detail" />
+                </button>
+              </div>
 
-            <div className="min-w-0 flex-1 pr-6">
-              <DialogTitle className="font-serif text-2xl leading-snug font-bold text-foreground sm:text-3xl">
-                {book.title}
-              </DialogTitle>
-              <DialogDescription className="mt-1.5 text-[19px] font-semibold text-foreground/85">
-                {book.penName ? `${book.author} (as ${book.penName})` : book.author}
-              </DialogDescription>
-              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[18px] text-muted-foreground">
-                <span>Published {book.year}</span>
-                <span>•</span>
-                <span>{book.pages} pages</span>
-                {book.series && (
-                  <>
-                    <span>•</span>
-                    <span className="font-semibold text-primary">{book.series}</span>
-                  </>
-                )}
+              <div className="min-w-0 flex-1 pr-6">
+                <DialogTitle className="font-serif text-2xl leading-snug font-bold text-foreground sm:text-3xl">
+                  {book.title}
+                </DialogTitle>
+                <DialogDescription className="mt-1.5 text-[19px] font-semibold text-foreground/85">
+                  {book.penName ? `${book.author} (as ${book.penName})` : book.author}
+                </DialogDescription>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[18px] text-muted-foreground">
+                  <span>Published {book.year}</span>
+                  <span>•</span>
+                  <span>{book.pages} pages</span>
+                  {book.series && (
+                    <>
+                      <span>•</span>
+                      <span className="font-semibold text-primary">{book.series}</span>
+                    </>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFullCoverOpen(true)}
+                  className="mt-3 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-frame bg-secondary px-4 py-2 text-[18px] font-bold text-foreground transition-colors hover:bg-accent"
+                >
+                  <Eye className="h-5 w-5" />
+                  View Full Cover
+                </button>
               </div>
             </div>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
 
         {/* Edition Status Selector */}
         <section className="mt-2 space-y-2.5">
@@ -203,16 +208,41 @@ export function BookDetailModal({
           />
         </section>
 
-        <div className="mt-4 flex justify-end">
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[52px] cursor-pointer rounded-xl bg-primary px-8 py-2.5 text-[19px] font-bold text-primary-foreground hover:bg-primary/90"
+            >
+              Done
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Full-Size Front Cover Lightbox */}
+      <Dialog open={fullCoverOpen} onOpenChange={setFullCoverOpen}>
+        <DialogContent className="max-h-[94vh] max-w-md overflow-y-auto border-2 border-wood-frame bg-card p-5 text-center sm:p-6">
+          <DialogHeader className="text-center">
+            <DialogTitle className="font-serif text-2xl font-bold text-foreground">
+              {book.title}
+            </DialogTitle>
+            <DialogDescription className="text-[18px] text-muted-foreground">
+              {book.penName ? `${book.author} (as ${book.penName})` : book.author} • {book.year}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mx-auto my-2 h-[440px] w-[290px] max-w-full sm:h-[480px] sm:w-[316px]">
+            <BookCoverArtwork book={book} record={record} size="full" />
+          </div>
           <button
             type="button"
-            onClick={onClose}
-            className="min-h-[52px] cursor-pointer rounded-xl bg-primary px-8 py-2.5 text-[19px] font-bold text-primary-foreground hover:bg-primary/90"
+            onClick={() => setFullCoverOpen(false)}
+            className="mt-2 min-h-[52px] w-full cursor-pointer rounded-xl bg-primary px-6 py-2.5 text-[19px] font-bold text-primary-foreground hover:bg-primary/90"
           >
-            Done
+            Back to Book Details
           </button>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

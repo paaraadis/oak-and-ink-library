@@ -342,20 +342,6 @@ function BookcaseHome() {
             >
               <button
                 type="button"
-                onClick={() => updateState((prev) => ({ ...prev, viewMode: "cover" }))}
-                aria-pressed={state.viewMode === "cover"}
-                className={cn(
-                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-colors",
-                  state.viewMode === "cover"
-                    ? "bg-wood-frame text-wood-text"
-                    : "text-foreground hover:bg-secondary",
-                )}
-              >
-                <BookOpen className="h-5 w-5" />
-                Front Cover View
-              </button>
-              <button
-                type="button"
                 onClick={() => updateState((prev) => ({ ...prev, viewMode: "spine" }))}
                 aria-pressed={state.viewMode === "spine"}
                 className={cn(
@@ -367,6 +353,20 @@ function BookcaseHome() {
               >
                 <Columns3 className="h-5 w-5" />
                 Book Spine View
+              </button>
+              <button
+                type="button"
+                onClick={() => updateState((prev) => ({ ...prev, viewMode: "cover" }))}
+                aria-pressed={state.viewMode === "cover"}
+                className={cn(
+                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-colors",
+                  state.viewMode === "cover"
+                    ? "bg-wood-frame text-wood-text"
+                    : "text-foreground hover:bg-secondary",
+                )}
+              >
+                <BookOpen className="h-5 w-5" />
+                Front Cover View
               </button>
             </div>
           </div>

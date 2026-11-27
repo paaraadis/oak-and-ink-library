@@ -56,7 +56,7 @@ export type SortMode =
   | "title";
 
 export interface BookcaseState {
-  version: 1;
+  version: 2;
   shelves: BookcaseShelf[];
   records: Record<string, BookUserRecord>;
   viewMode: ViewMode;

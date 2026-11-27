@@ -25,8 +25,8 @@ const VALID_KNICK_KNACKS: KnickKnackKind[] = [
 
 export function createInitialBookcaseState(): BookcaseState {
   return {
-    version: 1,
-    viewMode: "cover",
+    version: 2,
+    viewMode: "spine",
     shelves: [
       {
         id: "shelf-top",
@@ -203,8 +203,13 @@ export function parseBackupJson(raw: string): BookcaseState | null {
       const notes = typeof rec["notes"] === "string" ? rec["notes"] : "";
       records[bookId] = { status, notes };
     }
-    const viewMode = obj["viewMode"] === "spine" ? "spine" : "cover";
-    return { version: 1, shelves, records, viewMode };
+    const isLegacyV1 = obj["version"] === 1;
+    const viewMode = isLegacyV1
+      ? "spine"
+      : obj["viewMode"] === "cover"
+        ? "cover"
+        : "spine";
+    return { version: 2, shelves, records, viewMode };
   } catch {
     return null;
   }

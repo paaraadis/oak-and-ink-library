@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BOOK_COVER_URLS } from "@/data/bookCovers";
 import { ALL_BOOKS, JOE_HILL_BOOKS, THOMAS_HARRIS_BOOKS } from "@/data/otherAuthorsBooks";
 import { STEPHEN_KING_BOOKS } from "@/data/stephenKingBooks";
 import {
@@ -39,6 +40,8 @@ describe("Oak Bookcase catalog and collector logic", () => {
       ]),
     );
     expect(new Set(ALL_BOOKS.map((b) => b.id)).size).toBe(ALL_BOOKS.length);
+    expect(Object.keys(BOOK_COVER_URLS).length).toBe(ALL_BOOKS.length);
+    expect(createInitialBookcaseState().viewMode).toBe("spine");
   });
 
   it("filters to Placeholders Only for the Shopping List", () => {
