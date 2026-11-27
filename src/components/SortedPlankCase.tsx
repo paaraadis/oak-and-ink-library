@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BookItem } from "@/components/BookItem";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
+import { cn } from "@/lib/utils";
 
 interface SortedPlankCaseProps {
   title: string;
@@ -72,7 +73,12 @@ export function SortedPlankCase({
         rows.map((rowBooks, rowIdx) => (
           <div key={rowIdx}>
             <div className="bookcase-bay px-4 pt-6 pb-0 sm:px-6">
-              <div className="flex flex-wrap items-end justify-center gap-3 pb-2.5 sm:justify-start sm:gap-4">
+              <div
+                className={cn(
+                  "flex flex-wrap items-end justify-center pb-2.5 sm:justify-start",
+                  viewMode === "spine" ? "gap-[3px]" : "gap-3 sm:gap-4",
+                )}
+              >
                 {rowBooks.map((book) => (
                   <BookItem
                     key={book.id}

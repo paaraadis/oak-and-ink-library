@@ -2,6 +2,7 @@ import { Pencil, Plus } from "lucide-react";
 import { BookItem } from "@/components/BookItem";
 import { KnickKnackSvg, getKnickKnackLabel } from "@/components/KnickKnackArt";
 import { BOOK_BY_ID } from "@/data/otherAuthorsBooks";
+import { cn } from "@/lib/utils";
 import type { BookUserRecord, BookcaseShelf, KnickKnackKind, ShelfItem, ViewMode } from "@/data/types";
 
 interface WoodenShelfRowProps {
@@ -76,7 +77,12 @@ export function WoodenShelfRow({
               : "This wooden shelf is empty. Tap any book below to place it here, or add a knick-knack."}
           </div>
         ) : (
-          <div className="flex items-end gap-3.5 overflow-x-auto pb-2.5 pt-1 sm:gap-4">
+          <div
+            className={cn(
+              "flex items-end overflow-x-auto pb-2.5 pt-1",
+              viewMode === "spine" ? "gap-[3px]" : "gap-3.5 sm:gap-4",
+            )}
+          >
             {displayItems.map((item) => {
               if (item.type === "knick-knack") {
                 return (
@@ -84,7 +90,10 @@ export function WoodenShelfRow({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectKnickKnack(shelf.id, item.id, item.kind)}
-                    className="shelf-item-shadow group relative flex shrink-0 cursor-pointer flex-col items-center justify-end rounded-lg p-1 transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold"
+                    className={cn(
+                      "shelf-item-shadow group relative flex shrink-0 cursor-pointer flex-col items-center justify-end rounded-lg p-1 transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold",
+                      viewMode === "spine" && "mx-1.5",
+                    )}
                     aria-label={`${getKnickKnackLabel(item.kind)} — tap to move or remove`}
                     title={`${getKnickKnackLabel(item.kind)} (tap to move or remove)`}
                   >

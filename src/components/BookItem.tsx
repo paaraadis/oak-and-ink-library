@@ -126,16 +126,35 @@ interface BookItemProps {
   onSelect: () => void;
 }
 
+function getSpineDimensions(book: BookCatalogEntry): { height: number; width: number } {
+  let hash = 0;
+  for (let i = 0; i < book.id.length; i += 1) {
+    hash = (hash * 31 + book.id.charCodeAt(i)) % 997;
+  }
+  const heightJitter = (hash % 24) - 10;
+  const baseHeight = 192 + Math.round(book.pages / 22) + heightJitter;
+  const height = Math.min(244, Math.max(182, baseHeight));
+  const width = Math.min(64, Math.max(44, 40 + Math.round(book.pages / 48)));
+  return { height, width };
+}
+
 export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const isFirst = record.status === "first-edition";
   const isPlaceholder = record.status === "placeholder";
   const isNotOwned = record.status === "not-owned";
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
+  const coverUrl = BOOK_COVER_URLS[book.id];
+  const [spineImgReady, setSpineImgReady] = useState(false);
+  const [spineImgFailed, setSpineImgFailed] = useState(false);
+
+  useEffect(() => {
+    setSpineImgReady(false);
+    setSpineImgFailed(false);
+  }, [coverUrl]);
 
   if (viewMode === "spine") {
-    const spineHeight = Math.min(242, Math.max(182, 174 + Math.round(book.pages / 14)));
-    const spineWidth = Math.min(66, Math.max(48, 42 + Math.round(book.pages / 48)));
+    const { height: spineHeight, width: spineWidth } = getSpineDimensions(book);
 
     return (
       <button
@@ -143,7 +162,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
         onClick={onSelect}
         style={{ height: `${spineHeight}px`, width: `${spineWidth}px` }}
         className={cn(
-          "shelf-item-shadow book-spine-texture group relative flex shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-t-[4px] rounded-b-[2px] border border-wood-dark/80 px-1 py-2 text-center transition-transform duration-150 hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold",
+          "shelf-item-shadow group relative flex shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-t-[4px] rounded-b-[2px] border border-wood-dark/85 px-1 py-2 text-center transition-transform duration-150 hover:-translate-y-2.5 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold",
           book.cloth,
           isNotOwned && "opacity-80 saturate-50",
         )}
@@ -151,32 +170,59 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
           isFirst ? "First Edition" : isPlaceholder ? "Placeholder Copy" : "Not Owned"
         }`}
       >
+        {/* Real book cover artwork mapped onto the spine surface */}
+        {coverUrl && !spineImgFailed && (
+          <img
+            src={coverUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            onLoad={(e) => {
+              const el = e.currentTarget;
+              if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+                setSpineImgReady(true);
+              } else {
+                setSpineImgFailed(true);
+              }
+            }}
+            onError={() => setSpineImgFailed(true)}
+            className={cn(
+              "pointer-events-none absolute inset-0 z-[1] h-full w-full scale-110 object-cover object-center brightness-[0.86] contrast-[1.08] transition-opacity duration-200",
+              spineImgReady ? "opacity-100" : "opacity-0",
+            )}
+          />
+        )}
+
+        {/* Subtle readability tint + realistic 3D cylindrical spine lighting */}
+        <div className="spine-artwork-scrim pointer-events-none absolute inset-0 z-[2]" />
+        <div className="book-spine-texture pointer-events-none absolute inset-0 z-[3]" />
+
         {isFirst ? (
           <span
-            className="gold-ribbon-badge w-full rounded-[2px] py-0.5 text-[11px] font-bold tracking-wider uppercase"
+            className="gold-ribbon-badge relative z-[4] w-full rounded-[2px] py-0.5 text-[11px] font-bold tracking-wider uppercase"
             title="First Edition"
           >
             1st
           </span>
         ) : (
-          <span className="h-[3px] w-4/5 rounded-full bg-gold/60" />
+          <span className="relative z-[4] h-[2px] w-4/5 rounded-full bg-gold/75" />
         )}
 
         <span
-          className="my-1 flex-1 overflow-hidden font-serif text-[15px] leading-tight font-bold tracking-wide"
+          className="spine-title-shadow relative z-[4] my-1.5 flex-1 overflow-hidden font-serif text-[15px] leading-tight font-bold tracking-wide"
           style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
         >
           {book.title}
         </span>
 
         {isPlaceholder ? (
-          <span className="w-full rounded-[2px] border border-placeholder-border bg-placeholder px-0.5 py-0.5 text-[10px] font-bold text-placeholder-foreground">
+          <span className="relative z-[4] w-full rounded-[2px] border border-placeholder-border bg-placeholder px-0.5 py-0.5 text-[10px] font-bold text-placeholder-foreground shadow-sm">
             HOLD
           </span>
         ) : (
-          <div className="flex flex-col items-center leading-tight">
+          <div className="spine-title-shadow relative z-[4] flex flex-col items-center leading-tight">
             <span className="text-[10px] font-bold tracking-wider uppercase opacity-90">{authorLast}</span>
-            <span className="text-[10px] opacity-80">{book.year}</span>
+            <span className="text-[10px] opacity-90">{book.year}</span>
           </div>
         )}
       </button>
