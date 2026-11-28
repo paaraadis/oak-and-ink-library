@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BOOK_COVER_URLS } from "@/data/bookCovers";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -11,10 +11,24 @@ interface BookCoverArtworkProps {
 
 export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtworkProps) {
   const coverUrl = record?.customCoverUrl ?? BOOK_COVER_URLS[book.id];
+  const imgRef = useRef<HTMLImageElement>(null);
   const [imgReady, setImgReady] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
+    const el = imgRef.current;
+    if (coverUrl && el && el.complete) {
+      if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+        setImgReady(true);
+        setImgFailed(false);
+        return;
+      }
+      if (el.naturalWidth > 0) {
+        setImgReady(false);
+        setImgFailed(true);
+        return;
+      }
+    }
     setImgReady(false);
     setImgFailed(false);
   }, [coverUrl]);
@@ -70,6 +84,7 @@ export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtw
       {/* Actual published cover artwork layered over fallback once verified */}
       {coverUrl && !imgFailed && (
         <img
+          ref={imgRef}
           src={coverUrl}
           alt={`${book.title} book cover`}
           loading={size === "shelf" ? "lazy" : "eager"}
@@ -145,10 +160,24 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
   const coverUrl = record.customCoverUrl ?? BOOK_COVER_URLS[book.id];
+  const spineImgRef = useRef<HTMLImageElement>(null);
   const [spineImgReady, setSpineImgReady] = useState(false);
   const [spineImgFailed, setSpineImgFailed] = useState(false);
 
   useEffect(() => {
+    const el = spineImgRef.current;
+    if (coverUrl && el && el.complete) {
+      if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+        setSpineImgReady(true);
+        setSpineImgFailed(false);
+        return;
+      }
+      if (el.naturalWidth > 0) {
+        setSpineImgReady(false);
+        setSpineImgFailed(true);
+        return;
+      }
+    }
     setSpineImgReady(false);
     setSpineImgFailed(false);
   }, [coverUrl]);
@@ -173,10 +202,11 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
         {/* Real book cover artwork mapped onto the spine surface */}
         {coverUrl && !spineImgFailed && (
           <img
+            ref={spineImgRef}
             src={coverUrl}
             alt=""
             aria-hidden="true"
-            loading="lazy"
+            decoding="async"
             onLoad={(e) => {
               const el = e.currentTarget;
               if (el.naturalWidth > 40 && el.naturalHeight > 40) {

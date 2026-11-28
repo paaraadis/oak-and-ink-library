@@ -52,7 +52,7 @@ export function SortedPlankCase({
 
   return (
     <section aria-label={title}>
-      <div className="bg-wood-dark/90 px-4 py-3 text-wood-text sm:px-6">
+      <div className="shelf-header-wood px-4 py-3 text-wood-text sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-serif text-[21px] font-bold tracking-wide sm:text-[23px]">{title}</h2>
           <span className="text-[18px] opacity-85">
@@ -67,7 +67,7 @@ export function SortedPlankCase({
           <div className="bookcase-bay flex min-h-[170px] items-center justify-center px-6 py-8 text-center text-[19px] text-wood-text/85">
             {emptyMessage}
           </div>
-          <div className="wooden-plank-ledge wooden-plank-grain h-7 w-full sm:h-8" />
+          <div className="wooden-plank-ledge h-7 w-full sm:h-8" />
         </>
       ) : (
         rows.map((rowBooks, rowIdx) => (
@@ -90,7 +90,7 @@ export function SortedPlankCase({
                 ))}
               </div>
             </div>
-            <div className="wooden-plank-ledge wooden-plank-grain h-7 w-full sm:h-8" />
+            <div className="wooden-plank-ledge h-7 w-full sm:h-8" />
           </div>
         ))
       )}

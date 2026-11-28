@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { groupUnplacedBooksByAuthor } from "@/components/UnplacedCatalogShelves";
 import { BOOK_COVER_URLS } from "@/data/bookCovers";
 import { ALL_BOOKS, JOE_HILL_BOOKS, THOMAS_HARRIS_BOOKS } from "@/data/otherAuthorsBooks";
 import { STEPHEN_KING_BOOKS } from "@/data/stephenKingBooks";
 import { classifyEditionTag } from "@/lib/editionCovers";
+import {
+  assessBookEdition,
+  isValidIsbn,
+  matchCatalogBook,
+  normalizeIsbn,
+} from "@/lib/isbnLookup";
 import {
   assignBookToShelf,
   createInitialBookcaseState,
@@ -101,5 +108,73 @@ describe("Oak Bookcase catalog and collector logic", () => {
     const restored = parseBackupJson(JSON.stringify(state));
     expect(restored?.records["sk-shining"]?.customCoverUrl).toBe("data:image/jpeg;base64,abc123");
     expect(restored?.records["sk-shining"]?.coverEditionLabel).toBe("My Uploaded Photo");
+  });
+
+  it("separates unplaced books cleanly by author including Richard Bachman", () => {
+    const buckets = groupUnplacedBooksByAuthor(ALL_BOOKS);
+    expect(buckets.map((b) => b.heading)).toEqual([
+      "Stephen King",
+      "Richard Bachman (Stephen King)",
+      "Joe Hill",
+      "Thomas Harris",
+    ]);
+    expect(buckets[1]?.books.length).toBe(7);
+    expect(buckets[2]?.books.length).toBe(JOE_HILL_BOOKS.length);
+    expect(buckets[3]?.books.length).toBe(THOMAS_HARRIS_BOOKS.length);
+  });
+
+  it("validates ISBN barcodes, matches catalog titles, and assesses 1st editions vs reprints", () => {
+    expect(normalizeIsbn("978-0-385-12167-5")).toBe("9780385121675");
+    expect(normalizeIsbn("978006220057052899")).toBe("9780062200570");
+    expect(isValidIsbn("9780385121675")).toBe(true);
+    expect(isValidIsbn("0670813028")).toBe(true);
+    expect(isValidIsbn("9780385121670")).toBe(false);
+
+    expect(matchCatalogBook("The Shining", "Stephen King")?.id).toBe("sk-shining");
+    expect(matchCatalogBook("NOS4A2: A Novel", "Joe Hill")?.id).toBe("jh-nos4a2");
+
+    const firstEra = assessBookEdition({
+      publishYear: 1977,
+      originalYear: 1977,
+      editionStatement: "1st ed.",
+      format: "Hardcover",
+    });
+    expect(firstEra.verdict).toBe("likely-first");
+    expect(firstEra.suggestedStatus).toBe("first-edition");
+
+    const reprint = assessBookEdition({
+      publishYear: 2013,
+      originalYear: 1977,
+      editionStatement: "",
+      format: "Paperback",
+    });
+    expect(reprint.verdict).toBe("republication");
+    expect(reprint.suggestedStatus).toBe("placeholder");
+  });
+
+  it("preserves custom knick-knacks in backups and drops removed brass bookends", () => {
+    const state = createInitialBookcaseState();
+    const hasBookends = state.shelves.some((s) =>
+      s.items.some((i) => i.type === "knick-knack" && (i.kind as string) === "brass-bookends"),
+    );
+    expect(hasBookends).toBe(false);
+
+    state.customTrinkets = [
+      { id: "t-1", label: "Carrie Funko", imageUrl: "data:image/webp;base64,xyz" },
+    ];
+    state.shelves[0]?.items.push({
+      id: "kk-custom-1",
+      type: "knick-knack",
+      kind: "custom",
+      customLabel: "Carrie Funko",
+      customImageUrl: "data:image/webp;base64,xyz",
+    });
+    const restored = parseBackupJson(JSON.stringify(state));
+    expect(restored?.customTrinkets?.[0]?.label).toBe("Carrie Funko");
+    expect(
+      restored?.shelves[0]?.items.some(
+        (i) => i.type === "knick-knack" && i.kind === "custom" && i.customLabel === "Carrie Funko",
+      ),
+    ).toBe(true);
   });
 });

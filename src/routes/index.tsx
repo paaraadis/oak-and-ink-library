@@ -1,15 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Barcode,
   BookOpen,
   Columns3,
   Plus,
   Search,
   Settings,
   ShoppingBag,
+  Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  BarcodeScannerModal,
+  type ApplyBarcodeEditionPayload,
+} from "@/components/BarcodeScannerModal";
 import { BookDetailModal } from "@/components/BookDetailModal";
 import {
   AddKnickKnackModal,
@@ -18,6 +24,7 @@ import {
   SettingsModal,
 } from "@/components/ShelfModals";
 import { SortedPlankCase } from "@/components/SortedPlankCase";
+import { UnplacedCatalogShelves } from "@/components/UnplacedCatalogShelves";
 import { WoodenShelfRow } from "@/components/WoodenShelfRow";
 import { ALL_BOOKS, BOOK_BY_ID } from "@/data/otherAuthorsBooks";
 import type {
@@ -79,17 +86,23 @@ function BookcaseHome() {
   const [sortMode, setSortMode] = useState<SortMode>("shelves");
 
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [addKnickShelf, setAddKnickShelf] = useState<BookcaseShelf | null>(null);
+  const [addKnickDialog, setAddKnickDialog] = useState<{
+    open: boolean;
+    shelfId: string | null;
+  }>({ open: false, shelfId: null });
   const [manageKnick, setManageKnick] = useState<{
     shelfId: string;
     itemId: string;
     kind: KnickKnackKind;
+    customLabel?: string;
+    customImageUrl?: string;
   } | null>(null);
   const [shelfDialog, setShelfDialog] = useState<{
     shelf: BookcaseShelf | null;
     isNew: boolean;
   } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     setState(loadBookcaseState());
@@ -194,16 +207,75 @@ function BookcaseHome() {
     updateState((prev) => moveShelfItem(prev, shelfId, itemId, direction));
   };
 
-  const handleAddKnickKnack = (shelfId: string, kind: KnickKnackKind) => {
+  const handleAddKnickKnack = (
+    shelfId: string,
+    kind: KnickKnackKind,
+    custom?: { label: string; imageUrl: string },
+  ) => {
     updateState((prev) => ({
       ...prev,
       shelves: prev.shelves.map((s) =>
         s.id === shelfId
-          ? { ...s, items: [...s.items, { id: `kk-${Date.now()}`, type: "knick-knack", kind }] }
+          ? {
+              ...s,
+              items: [
+                ...s.items,
+                kind === "custom" && custom
+                  ? {
+                      id: `kk-${Date.now()}`,
+                      type: "knick-knack" as const,
+                      kind: "custom" as const,
+                      customLabel: custom.label,
+                      customImageUrl: custom.imageUrl,
+                    }
+                  : { id: `kk-${Date.now()}`, type: "knick-knack" as const, kind },
+              ],
+            }
           : s,
       ),
     }));
     toast.success("Knick-knack added to your wooden shelf.");
+  };
+
+  const handleSaveCustomTrinket = (label: string, imageUrl: string) => {
+    updateState((prev) => ({
+      ...prev,
+      customTrinkets: [
+        { id: `trinket-${Date.now()}`, label, imageUrl },
+        ...(prev.customTrinkets ?? []),
+      ].slice(0, 20),
+    }));
+  };
+
+  const handleApplyBarcodeEdition = (payload: ApplyBarcodeEditionPayload) => {
+    updateState((prev) => {
+      const existing = getBookRecord(prev, payload.bookId);
+      const nextNotes =
+        payload.noteLine && !existing.notes.includes(payload.noteLine)
+          ? existing.notes.trim()
+            ? `${existing.notes.trim()}\n${payload.noteLine}`
+            : payload.noteLine
+          : existing.notes;
+      const nextRecord = {
+        status: payload.status,
+        notes: nextNotes,
+        ...(payload.coverUrl
+          ? { customCoverUrl: payload.coverUrl }
+          : existing.customCoverUrl
+            ? { customCoverUrl: existing.customCoverUrl }
+            : {}),
+        ...(payload.editionLabel ? { coverEditionLabel: payload.editionLabel } : {}),
+      };
+      return {
+        ...prev,
+        records: {
+          ...prev.records,
+          [payload.bookId]: nextRecord,
+        },
+      };
+    });
+    const matchedTitle = BOOK_BY_ID[payload.bookId]?.title ?? "Book";
+    toast.success(`Saved scanned edition details for ${matchedTitle}.`);
   };
 
   const handleRemoveKnickKnack = (shelfId: string, itemId: string) => {
@@ -341,20 +413,44 @@ function BookcaseHome() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setPlaceholdersOnly((prev) => !prev)}
-              aria-pressed={placeholdersOnly}
-              className={cn(
-                "inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-xl border-2 px-5 py-2.5 text-[19px] font-bold transition-colors",
-                placeholdersOnly
-                  ? "border-placeholder-border bg-placeholder text-placeholder-foreground shadow-sm"
-                  : "border-primary bg-card text-foreground hover:bg-secondary",
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-dark bg-wood-frame px-4 py-2.5 text-[18px] font-bold text-wood-text shadow-sm transition-colors hover:bg-wood-plank"
+              >
+                <Barcode className="h-6 w-6 shrink-0 text-gold" />
+                Scan Barcode
+              </button>
+
+              {state.shelves.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAddKnickDialog({ open: true, shelfId: state.shelves[0]?.id ?? null })
+                  }
+                  className="inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl border-2 border-gold-deep bg-card px-4 py-2.5 text-[18px] font-bold text-foreground shadow-sm transition-colors hover:bg-secondary"
+                >
+                  <Sparkles className="h-5 w-5 shrink-0 text-gold-deep" />
+                  Add Knick-Knack
+                </button>
               )}
-            >
-              <ShoppingBag className="h-6 w-6 shrink-0" />
-              Shopping List / Placeholders Only ({counts.placeholders})
-            </button>
+
+              <button
+                type="button"
+                onClick={() => setPlaceholdersOnly((prev) => !prev)}
+                aria-pressed={placeholdersOnly}
+                className={cn(
+                  "inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-[18px] font-bold transition-colors",
+                  placeholdersOnly
+                    ? "border-placeholder-border bg-placeholder text-placeholder-foreground shadow-sm"
+                    : "border-primary bg-card text-foreground hover:bg-secondary",
+                )}
+              >
+                <ShoppingBag className="h-5 w-5 shrink-0" />
+                Placeholders ({counts.placeholders})
+              </button>
+            </div>
 
             <div
               className="inline-flex rounded-xl border-2 border-wood-frame/70 bg-card p-1"
@@ -441,16 +537,22 @@ function BookcaseHome() {
                       searchActive={searchActive}
                       visibleBookIds={visibleBookIds}
                       onSelectBook={setSelectedBookId}
-                      onSelectKnickKnack={(shelfId, itemId, kind) =>
-                        setManageKnick({ shelfId, itemId, kind })
+                      onSelectKnickKnack={(shelfId, itemId, kind, customLabel, customImageUrl) =>
+                        setManageKnick({
+                          shelfId,
+                          itemId,
+                          kind,
+                          ...(customLabel ? { customLabel } : {}),
+                          ...(customImageUrl ? { customImageUrl } : {}),
+                        })
                       }
-                      onAddKnickKnack={setAddKnickShelf}
+                      onAddKnickKnack={(s) => setAddKnickDialog({ open: true, shelfId: s.id })}
                       onEditShelf={(s) => setShelfDialog({ shelf: s, isNew: false })}
                     />
                   ))}
 
                   {/* Add Custom Shelf Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-wood-dark px-4 py-4 sm:px-6">
+                  <div className="shelf-header-wood flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
                     <p className="text-[18px] text-wood-text/90">
                       Need another shelf to match your real-life bookcase?
                     </p>
@@ -464,10 +566,8 @@ function BookcaseHome() {
                     </button>
                   </div>
 
-                  {/* Remaining Pre-Loaded Author Catalog Books */}
-                  <SortedPlankCase
-                    title="More Books in Catalog — Tap Any Book to Place on a Shelf"
-                    subtitle="Includes the complete bibliographies of Stephen King (with Richard Bachman), Joe Hill, and Thomas Harris."
+                  {/* Remaining Pre-Loaded Author Catalog Books — Separated by Author with Swipe */}
+                  <UnplacedCatalogShelves
                     books={unassignedBooks}
                     records={state.records}
                     viewMode={state.viewMode}
@@ -520,14 +620,26 @@ function BookcaseHome() {
         onUpdateStatus={handleUpdateStatus}
         onUpdateNotes={handleUpdateNotes}
         onUpdateCover={handleUpdateCover}
+        onApplyBarcodeEdition={handleApplyBarcodeEdition}
         onAssignShelf={handleAssignShelf}
         onMoveBook={handleMoveItem}
       />
 
       <AddKnickKnackModal
-        shelf={addKnickShelf}
-        onClose={() => setAddKnickShelf(null)}
+        open={addKnickDialog.open}
+        shelves={state.shelves}
+        initialShelfId={addKnickDialog.shelfId}
+        customTrinkets={state.customTrinkets ?? []}
+        onClose={() => setAddKnickDialog({ open: false, shelfId: null })}
         onAdd={handleAddKnickKnack}
+        onSaveCustomTrinket={handleSaveCustomTrinket}
+      />
+
+      <BarcodeScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onApplyEdition={handleApplyBarcodeEdition}
+        onOpenBook={setSelectedBookId}
       />
 
       <ManageKnickKnackModal

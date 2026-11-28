@@ -11,13 +11,25 @@ export type ClothTone =
   | "cloth-teal";
 
 export type KnickKnackKind =
+  | "funko-king"
+  | "funko-clown"
+  | "funko-overlook"
+  | "paper-boat"
+  | "room-237-key"
+  | "moth-cloche"
   | "pothos-plant"
-  | "brass-bookends"
   | "vintage-typewriter"
   | "steaming-mug"
   | "candle"
   | "red-balloon"
-  | "book-stack";
+  | "book-stack"
+  | "custom";
+
+export interface CustomTrinket {
+  id: string;
+  label: string;
+  imageUrl: string;
+}
 
 export interface BookCatalogEntry {
   id: string;
@@ -39,7 +51,13 @@ export interface BookUserRecord {
 
 export type ShelfItem =
   | { id: string; type: "book"; bookId: string }
-  | { id: string; type: "knick-knack"; kind: KnickKnackKind };
+  | {
+      id: string;
+      type: "knick-knack";
+      kind: KnickKnackKind;
+      customLabel?: string;
+      customImageUrl?: string;
+    };
 
 export interface BookcaseShelf {
   id: string;
@@ -62,4 +80,5 @@ export interface BookcaseState {
   shelves: BookcaseShelf[];
   records: Record<string, BookUserRecord>;
   viewMode: ViewMode;
+  customTrinkets?: CustomTrinket[];
 }

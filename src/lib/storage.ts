@@ -4,6 +4,7 @@ import type {
   BookUserRecord,
   BookcaseShelf,
   BookcaseState,
+  CustomTrinket,
   EditionStatus,
   KnickKnackKind,
   ShelfItem,
@@ -14,19 +15,26 @@ export const STORAGE_KEY = "my-oak-bookcase:v1";
 
 const VALID_STATUSES: EditionStatus[] = ["first-edition", "placeholder", "not-owned"];
 const VALID_KNICK_KNACKS: KnickKnackKind[] = [
+  "funko-king",
+  "funko-clown",
+  "funko-overlook",
+  "paper-boat",
+  "room-237-key",
+  "moth-cloche",
   "pothos-plant",
-  "brass-bookends",
   "vintage-typewriter",
   "steaming-mug",
   "candle",
   "red-balloon",
   "book-stack",
+  "custom",
 ];
 
 export function createInitialBookcaseState(): BookcaseState {
   return {
     version: 2,
     viewMode: "spine",
+    customTrinkets: [],
     shelves: [
       {
         id: "shelf-top",
@@ -37,7 +45,8 @@ export function createInitialBookcaseState(): BookcaseState {
           { id: "bi-2", type: "book", bookId: "sk-salems-lot" },
           { id: "bi-3", type: "book", bookId: "sk-shining" },
           { id: "bi-4", type: "book", bookId: "sk-stand" },
-          { id: "kk-2", type: "knick-knack", kind: "brass-bookends" },
+          { id: "kk-2", type: "knick-knack", kind: "funko-king" },
+          { id: "kk-7", type: "knick-knack", kind: "room-237-key" },
         ],
       },
       {
@@ -45,7 +54,8 @@ export function createInitialBookcaseState(): BookcaseState {
         name: "Middle Shelf",
         items: [
           { id: "bi-5", type: "book", bookId: "sk-it" },
-          { id: "kk-3", type: "knick-knack", kind: "red-balloon" },
+          { id: "kk-3", type: "knick-knack", kind: "paper-boat" },
+          { id: "kk-8", type: "knick-knack", kind: "funko-clown" },
           { id: "bi-6", type: "book", bookId: "sk-pet-sematary" },
           { id: "bi-7", type: "book", bookId: "sk-misery" },
           { id: "bi-8", type: "book", bookId: "rb-long-walk" },
@@ -59,6 +69,7 @@ export function createInitialBookcaseState(): BookcaseState {
           { id: "kk-5", type: "knick-knack", kind: "candle" },
           { id: "bi-9", type: "book", bookId: "th-red-dragon" },
           { id: "bi-10", type: "book", bookId: "th-silence-lambs" },
+          { id: "kk-9", type: "knick-knack", kind: "moth-cloche" },
           { id: "bi-11", type: "book", bookId: "jh-heart-shaped-box" },
           { id: "bi-12", type: "book", bookId: "jh-nos4a2" },
           { id: "kk-6", type: "knick-knack", kind: "steaming-mug" },
@@ -187,7 +198,27 @@ export function parseBackupJson(raw: string): BookcaseState | null {
           typeof it["kind"] === "string" &&
           VALID_KNICK_KNACKS.includes(it["kind"] as KnickKnackKind)
         ) {
-          items.push({ id: it["id"], type: "knick-knack", kind: it["kind"] as KnickKnackKind });
+          const kind = it["kind"] as KnickKnackKind;
+          if (kind === "custom") {
+            if (
+              typeof it["customImageUrl"] === "string" &&
+              (it["customImageUrl"].startsWith("data:image/") ||
+                it["customImageUrl"].startsWith("https://"))
+            ) {
+              items.push({
+                id: it["id"],
+                type: "knick-knack",
+                kind: "custom",
+                customLabel:
+                  typeof it["customLabel"] === "string" && it["customLabel"].trim()
+                    ? it["customLabel"].trim()
+                    : "My Knick-Knack",
+                customImageUrl: it["customImageUrl"],
+              });
+            }
+          } else {
+            items.push({ id: it["id"], type: "knick-knack", kind });
+          }
         }
       }
       shelves.push({ id: s["id"], name: s["name"], items });
@@ -220,7 +251,27 @@ export function parseBackupJson(raw: string): BookcaseState | null {
       : obj["viewMode"] === "cover"
         ? "cover"
         : "spine";
-    return { version: 2, shelves, records, viewMode };
+    const customTrinkets: CustomTrinket[] = [];
+    if (Array.isArray(obj["customTrinkets"])) {
+      for (const rawTrinket of obj["customTrinkets"]) {
+        if (!rawTrinket || typeof rawTrinket !== "object") continue;
+        const t = rawTrinket as Record<string, unknown>;
+        if (
+          typeof t["id"] === "string" &&
+          typeof t["label"] === "string" &&
+          t["label"].trim() &&
+          typeof t["imageUrl"] === "string" &&
+          (t["imageUrl"].startsWith("data:image/") || t["imageUrl"].startsWith("https://"))
+        ) {
+          customTrinkets.push({
+            id: t["id"],
+            label: t["label"].trim(),
+            imageUrl: t["imageUrl"],
+          });
+        }
+      }
+    }
+    return { version: 2, shelves, records, viewMode, customTrinkets };
   } catch {
     return null;
   }

@@ -1,5 +1,19 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Eye, ImagePlus, ShoppingBag, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Barcode,
+  BookmarkCheck,
+  Check,
+  Eye,
+  ImagePlus,
+  ShoppingBag,
+  XCircle,
+} from "lucide-react";
+import {
+  BarcodeScannerModal,
+  type ApplyBarcodeEditionPayload,
+} from "@/components/BarcodeScannerModal";
 import { BookCoverArtwork } from "@/components/BookItem";
 import { CoverEditionModal } from "@/components/CoverEditionModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +29,7 @@ interface BookDetailModalProps {
   onUpdateStatus: (bookId: string, status: EditionStatus) => void;
   onUpdateNotes: (bookId: string, notes: string) => void;
   onUpdateCover: (bookId: string, coverUrl: string | null, editionLabel?: string) => void;
+  onApplyBarcodeEdition: (payload: ApplyBarcodeEditionPayload) => void;
   onAssignShelf: (bookId: string, shelfId: string | null) => void;
   onMoveBook: (shelfId: string, itemId: string, direction: -1 | 1) => void;
 }
@@ -28,15 +43,18 @@ export function BookDetailModal({
   onUpdateStatus,
   onUpdateNotes,
   onUpdateCover,
+  onApplyBarcodeEdition,
   onAssignShelf,
   onMoveBook,
 }: BookDetailModalProps) {
   const [fullCoverOpen, setFullCoverOpen] = useState(false);
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     setFullCoverOpen(false);
     setCoverPickerOpen(false);
+    setScannerOpen(false);
   }, [book?.id]);
 
   if (!book || !record) return null;
@@ -69,7 +87,7 @@ export function BookDetailModal({
                 </button>
               </div>
 
-              <div className="min-w-0 flex-1 pr-6">
+              <div className="min-w-0 flex-1 pr-14">
                 <DialogTitle className="font-serif text-2xl leading-snug font-bold text-foreground sm:text-3xl">
                   {book.title}
                 </DialogTitle>
@@ -108,6 +126,14 @@ export function BookDetailModal({
                   >
                     <ImagePlus className="h-5 w-5" />
                     Change Edition / Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setScannerOpen(true)}
+                    className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-frame bg-background px-4 py-2 text-[18px] font-bold text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <Barcode className="h-5 w-5" />
+                    Scan Barcode
                   </button>
                 </div>
               </div>
@@ -270,6 +296,13 @@ export function BookDetailModal({
         record={record}
         onClose={() => setCoverPickerOpen(false)}
         onSelectCover={onUpdateCover}
+      />
+
+      <BarcodeScannerModal
+        open={scannerOpen}
+        targetBook={book}
+        onClose={() => setScannerOpen(false)}
+        onApplyEdition={onApplyBarcodeEdition}
       />
     </>
   );
