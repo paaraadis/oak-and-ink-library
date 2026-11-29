@@ -403,3 +403,68 @@
 
 .animate-steam { animation: gentle-steam 3.2s ease-in-out infinite; }
 .animate-flicker { animation: candle-flicker 2.4s ease-in-out infinite; transform-origin: center bottom; }
+
+/* Dark Header & Controls Panel with Metallic Gold Borders */
+.gilded-header-panel {
+  background-color: oklch(0.11 0.012 75);
+  color: oklch(0.96 0.025 82);
+  border-bottom: 1.5px solid transparent;
+  background-image:
+    linear-gradient(oklch(0.11 0.012 75), oklch(0.11 0.012 75)),
+    linear-gradient(
+      90deg,
+      oklch(0.56 0.125 75) 0%,
+      oklch(0.86 0.145 85) 28%,
+      oklch(0.97 0.075 90) 50%,
+      oklch(0.84 0.145 84) 72%,
+      oklch(0.56 0.125 75) 100%
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 8px 24px oklch(0.04 0.008 72 / 55%);
+}
+
+.gilded-header-panel .gold-control {
+  background-color: oklch(0.15 0.015 75);
+  color: oklch(0.95 0.03 82);
+  border: 1.5px solid transparent;
+  background-image:
+    linear-gradient(oklch(0.15 0.015 75), oklch(0.15 0.015 75)),
+    linear-gradient(
+      130deg,
+      oklch(0.58 0.125 76) 0%,
+      oklch(0.86 0.145 85) 30%,
+      oklch(0.97 0.075 90) 50%,
+      oklch(0.82 0.145 83) 72%,
+      oklch(0.55 0.125 75) 100%
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    inset 0 1px 0 oklch(0.98 0.05 90 / 28%),
+    0 2px 8px oklch(0.04 0.008 72 / 50%);
+}
+
+.gilded-header-panel .gold-control-active {
+  background-color: oklch(0.24 0.045 80);
+  color: oklch(0.97 0.075 90);
+  border: 1.5px solid transparent;
+  background-image:
+    linear-gradient(
+      135deg,
+      oklch(0.28 0.06 78) 0%,
+      oklch(0.16 0.02 75) 100%
+    ),
+    linear-gradient(
+      130deg,
+      oklch(0.66 0.135 78) 0%,
+      oklch(0.92 0.125 87) 45%,
+      oklch(0.98 0.065 90) 55%,
+      oklch(0.66 0.135 78) 100%
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    inset 0 1px 0 oklch(0.98 0.05 90 / 45%),
+    0 0 12px oklch(0.82 0.15 84 / 25%);
+}
