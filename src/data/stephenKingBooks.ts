@@ -82,3 +82,22 @@ export const STEPHEN_KING_BOOKS: BookCatalogEntry[] = [
   { id: "sk-you-like-it-darker", title: "You Like It Darker", author: "Stephen King", year: 2024, pages: 512, cloth: "cloth-navy" },
   { id: "sk-never-flinch", title: "Never Flinch", author: "Stephen King", year: 2025, pages: 448, series: "Holly Gibney #4", cloth: "cloth-plum" },
 ];
+
+export const STEPHEN_KING_RELATED_BOOKS: BookCatalogEntry[] = [
+  { id: "sk-creepshow", title: "Creepshow", author: "Stephen King", year: 1982, pages: 64, series: "King Extra • Graphic Novel", cloth: "cloth-crimson" },
+  { id: "sk-nightmares-sky", title: "Nightmares in the Sky", author: "Stephen King", year: 1988, pages: 128, series: "King Extra • Illustrated", cloth: "cloth-slate" },
+  { id: "sk-storm-century", title: "Storm of the Century", author: "Stephen King", year: 1999, pages: 384, series: "King Extra • Screenplay", cloth: "cloth-navy" },
+  { id: "sk-secret-windows", title: "Secret Windows: Essays and Fiction", author: "Stephen King", year: 2000, pages: 433, series: "King Extra • Nonfiction", cloth: "cloth-umber" },
+  { id: "sk-tom-gordon-popup", title: "The Girl Who Loved Tom Gordon: A Pop-Up Book", author: "Stephen King", year: 2004, pages: 14, series: "King Extra • Pop-Up Edition", cloth: "cloth-forest" },
+  { id: "sk-faithful", title: "Faithful (with Stewart O'Nan)", author: "Stephen King", year: 2004, pages: 432, series: "King Extra • Nonfiction", cloth: "cloth-crimson" },
+  { id: "sk-gunslinger-born", title: "The Dark Tower: The Gunslinger Born", author: "Stephen King", year: 2007, pages: 240, series: "King Extra • Graphic Novel", cloth: "cloth-ochre" },
+  { id: "sk-goes-movies", title: "Stephen King Goes to the Movies", author: "Stephen King", year: 2009, pages: 592, series: "King Extra • Anthology", cloth: "cloth-plum" },
+  { id: "sk-blockade-billy", title: "Blockade Billy", author: "Stephen King", year: 2010, pages: 112, series: "King Extra • Novella", cloth: "cloth-umber" },
+  { id: "sk-dt-concordance", title: "The Dark Tower: The Complete Concordance", author: "Stephen King", penName: "Robin Furth (Official Companion)", year: 2012, pages: 688, series: "King Extra • Companion", cloth: "cloth-slate" },
+  { id: "sk-in-tall-grass", title: "In the Tall Grass (with Joe Hill)", author: "Stephen King", year: 2012, pages: 112, series: "King Extra • Collaboration", cloth: "cloth-forest" },
+  { id: "sk-charlie-choo-choo", title: "Charlie the Choo-Choo", author: "Stephen King", penName: "Beryl Evans", year: 2016, pages: 24, series: "King Extra • Children's Book", cloth: "cloth-ochre" },
+  { id: "sk-hearts-suspension", title: "Hearts in Suspension", author: "Stephen King", year: 2016, pages: 400, series: "King Extra • Memoir & Essays", cloth: "cloth-teal" },
+  { id: "sk-gwendy-2", title: "Gwendy's Magic Feather", author: "Stephen King", penName: "Richard Chizmar (Foreword by King)", year: 2019, pages: 368, series: "King Extra • Gwendy #2", cloth: "cloth-plum" },
+  { id: "sk-hansel-gretel", title: "Hansel and Gretel (with Maurice Sendak)", author: "Stephen King", year: 2025, pages: 48, series: "King Extra • Children's Book", cloth: "cloth-forest" },
+  { id: "sk-end-world-stand", title: "The End of the World As We Know It: Tales of The Stand", author: "Stephen King", penName: "Authorized Stand Anthology", year: 2025, pages: 800, series: "King Extra • Anthology", cloth: "cloth-navy" },
+];

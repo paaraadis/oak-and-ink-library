@@ -20,20 +20,26 @@ interface AuthorBucket {
 export function groupUnplacedBooksByAuthor(books: BookCatalogEntry[]): AuthorBucket[] {
   const groups: AuthorBucket[] = [
     { key: "stephen-king", heading: "Stephen King", books: [] },
+    { key: "stephen-king-extras", heading: "Stephen King — Kids Books & Extras", books: [] },
     { key: "richard-bachman", heading: "Richard Bachman (Stephen King)", books: [] },
+    { key: "anne-rice", heading: "Anne Rice", books: [] },
     { key: "joe-hill", heading: "Joe Hill", books: [] },
     { key: "thomas-harris", heading: "Thomas Harris", books: [] },
   ];
 
   for (const book of books) {
     if (book.penName === "Richard Bachman") {
+      groups[2]?.books.push(book);
+    } else if (book.series?.startsWith("King Extra")) {
       groups[1]?.books.push(book);
     } else if (book.author === "Stephen King") {
       groups[0]?.books.push(book);
-    } else if (book.author === "Joe Hill") {
-      groups[2]?.books.push(book);
-    } else if (book.author === "Thomas Harris") {
+    } else if (book.author === "Anne Rice") {
       groups[3]?.books.push(book);
+    } else if (book.author === "Joe Hill") {
+      groups[4]?.books.push(book);
+    } else if (book.author === "Thomas Harris") {
+      groups[5]?.books.push(book);
     }
   }
 

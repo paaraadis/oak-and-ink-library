@@ -31,7 +31,6 @@ import type {
   BookcaseShelf,
   BookcaseState,
   EditionStatus,
-  KnickKnackKind,
   SortMode,
 } from "@/data/types";
 import {
@@ -54,13 +53,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A warm wooden bookcase for organizing Stephen King, Richard Bachman, Joe Hill, and Thomas Harris first editions and placeholder copies.",
+          "A warm wooden bookcase for organizing Stephen King, Richard Bachman, Anne Rice, Joe Hill, and Thomas Harris first editions and placeholder copies.",
       },
       { property: "og:title", content: "My Oak Bookcase" },
       {
         property: "og:description",
         content:
-          "Organize Stephen King, Richard Bachman, Joe Hill, and Thomas Harris books on warm wooden shelves with first edition tracking.",
+          "Organize Stephen King, Richard Bachman, Anne Rice, Joe Hill, and Thomas Harris books on warm wooden shelves with first edition tracking.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,9 +92,8 @@ function BookcaseHome() {
   const [manageKnick, setManageKnick] = useState<{
     shelfId: string;
     itemId: string;
-    kind: KnickKnackKind;
-    customLabel?: string;
-    customImageUrl?: string;
+    customLabel: string;
+    customImageUrl: string;
   } | null>(null);
   const [shelfDialog, setShelfDialog] = useState<{
     shelf: BookcaseShelf | null;
@@ -207,11 +205,7 @@ function BookcaseHome() {
     updateState((prev) => moveShelfItem(prev, shelfId, itemId, direction));
   };
 
-  const handleAddKnickKnack = (
-    shelfId: string,
-    kind: KnickKnackKind,
-    custom?: { label: string; imageUrl: string },
-  ) => {
+  const handleAddKnickKnack = (shelfId: string, label: string, imageUrl: string) => {
     updateState((prev) => ({
       ...prev,
       shelves: prev.shelves.map((s) =>
@@ -220,15 +214,13 @@ function BookcaseHome() {
               ...s,
               items: [
                 ...s.items,
-                kind === "custom" && custom
-                  ? {
-                      id: `kk-${Date.now()}`,
-                      type: "knick-knack" as const,
-                      kind: "custom" as const,
-                      customLabel: custom.label,
-                      customImageUrl: custom.imageUrl,
-                    }
-                  : { id: `kk-${Date.now()}`, type: "knick-knack" as const, kind },
+                {
+                  id: `kk-${Date.now()}`,
+                  type: "knick-knack" as const,
+                  kind: "custom" as const,
+                  customLabel: label,
+                  customImageUrl: imageUrl,
+                },
               ],
             }
           : s,
@@ -245,6 +237,14 @@ function BookcaseHome() {
         ...(prev.customTrinkets ?? []),
       ].slice(0, 20),
     }));
+  };
+
+  const handleDeleteSavedTrinket = (trinketId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      customTrinkets: (prev.customTrinkets ?? []).filter((t) => t.id !== trinketId),
+    }));
+    toast.success("Removed saved knick-knack photo.");
   };
 
   const handleApplyBarcodeEdition = (payload: ApplyBarcodeEditionPayload) => {
@@ -396,7 +396,7 @@ function BookcaseHome() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search title, Stephen King, Richard Bachman, Joe Hill, Thomas Harris, or notes..."
+              placeholder="Search title, Stephen King, Richard Bachman, Anne Rice, Joe Hill, Thomas Harris, or notes..."
               aria-label="Search books"
               className="min-h-[58px] w-full rounded-2xl border-2 border-wood-frame/70 bg-card pr-14 pl-13 text-[19px] text-foreground shadow-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
@@ -537,13 +537,12 @@ function BookcaseHome() {
                       searchActive={searchActive}
                       visibleBookIds={visibleBookIds}
                       onSelectBook={setSelectedBookId}
-                      onSelectKnickKnack={(shelfId, itemId, kind, customLabel, customImageUrl) =>
+                      onSelectKnickKnack={(shelfId, itemId, customLabel, customImageUrl) =>
                         setManageKnick({
                           shelfId,
                           itemId,
-                          kind,
-                          ...(customLabel ? { customLabel } : {}),
-                          ...(customImageUrl ? { customImageUrl } : {}),
+                          customLabel,
+                          customImageUrl,
                         })
                       }
                       onAddKnickKnack={(s) => setAddKnickDialog({ open: true, shelfId: s.id })}
@@ -633,6 +632,7 @@ function BookcaseHome() {
         onClose={() => setAddKnickDialog({ open: false, shelfId: null })}
         onAdd={handleAddKnickKnack}
         onSaveCustomTrinket={handleSaveCustomTrinket}
+        onDeleteSavedTrinket={handleDeleteSavedTrinket}
       />
 
       <BarcodeScannerModal

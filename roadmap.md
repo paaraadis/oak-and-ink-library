@@ -1,0 +1,12 @@
+# My Oak Bookcase — Current Tasks
+
+- [x] Realistic oak wood grain surfaces across bookcase frame, bays, and planks
+- [x] Bigger X close button on selected book and dialogs
+- [x] Author-separated horizontal swipe shelves for unplaced catalog books on mobile
+- [x] Barcode / ISBN scanner to identify book editions (camera, photo, manual ISBN)
+- [x] Fix NOS4A2 spine cover loading for cached/horizontal-scroll items
+- [x] Remove pre-made knick-knacks and keep upload-your-own knick-knacks only
+- [x] Add complete Anne Rice bibliography with published covers and author shelf
+- [x] Add Stephen King-related extras (Charlie the Choo-Choo, Hansel and Gretel, Creepshow, collaborations, nonfiction, etc.) with real covers
+- [ ] Run unit tests, verify build logs, and verify mobile & desktop flows in Playwright
+- [ ] Commit all changes cleanly

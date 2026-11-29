@@ -1,5 +1,6 @@
 import type { BookCatalogEntry } from "./types";
-import { STEPHEN_KING_BOOKS } from "./stephenKingBooks";
+import { ANNE_RICE_BOOKS } from "./anneRiceBooks";
+import { STEPHEN_KING_BOOKS, STEPHEN_KING_RELATED_BOOKS } from "./stephenKingBooks";
 
 export const JOE_HILL_BOOKS: BookCatalogEntry[] = [
   { id: "jh-20th-century-ghosts", title: "20th Century Ghosts", author: "Joe Hill", year: 2005, pages: 316, cloth: "cloth-slate" },
@@ -25,9 +26,13 @@ export const THOMAS_HARRIS_BOOKS: BookCatalogEntry[] = [
 
 export const ALL_BOOKS: BookCatalogEntry[] = [
   ...STEPHEN_KING_BOOKS,
+  ...STEPHEN_KING_RELATED_BOOKS,
+  ...ANNE_RICE_BOOKS,
   ...JOE_HILL_BOOKS,
   ...THOMAS_HARRIS_BOOKS,
 ];
+
+export { ANNE_RICE_BOOKS, STEPHEN_KING_RELATED_BOOKS };
 
 export const BOOK_BY_ID: Record<string, BookCatalogEntry> = Object.fromEntries(
   ALL_BOOKS.map((book) => [book.id, book]),

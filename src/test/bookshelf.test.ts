@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { groupUnplacedBooksByAuthor } from "@/components/UnplacedCatalogShelves";
+import { ANNE_RICE_BOOKS } from "@/data/anneRiceBooks";
 import { BOOK_COVER_URLS } from "@/data/bookCovers";
 import { ALL_BOOKS, JOE_HILL_BOOKS, THOMAS_HARRIS_BOOKS } from "@/data/otherAuthorsBooks";
-import { STEPHEN_KING_BOOKS } from "@/data/stephenKingBooks";
+import { STEPHEN_KING_BOOKS, STEPHEN_KING_RELATED_BOOKS } from "@/data/stephenKingBooks";
 import { classifyEditionTag } from "@/lib/editionCovers";
 import {
   assessBookEdition,
@@ -45,6 +46,22 @@ describe("Oak Bookcase catalog and collector logic", () => {
         "Hannibal",
         "Hannibal Rising",
         "Cari Mora",
+      ]),
+    );
+    expect(ANNE_RICE_BOOKS.map((b) => b.title)).toEqual(
+      expect.arrayContaining([
+        "Interview with the Vampire",
+        "The Vampire Lestat",
+        "The Witching Hour",
+        "The Wolf Gift",
+      ]),
+    );
+    expect(STEPHEN_KING_RELATED_BOOKS.map((b) => b.title)).toEqual(
+      expect.arrayContaining([
+        "Charlie the Choo-Choo",
+        "Hansel and Gretel (with Maurice Sendak)",
+        "Creepshow",
+        "The Girl Who Loved Tom Gordon: A Pop-Up Book",
       ]),
     );
     expect(new Set(ALL_BOOKS.map((b) => b.id)).size).toBe(ALL_BOOKS.length);
@@ -110,17 +127,21 @@ describe("Oak Bookcase catalog and collector logic", () => {
     expect(restored?.records["sk-shining"]?.coverEditionLabel).toBe("My Uploaded Photo");
   });
 
-  it("separates unplaced books cleanly by author including Richard Bachman", () => {
+  it("separates unplaced books cleanly by author including Anne Rice and Stephen King extras", () => {
     const buckets = groupUnplacedBooksByAuthor(ALL_BOOKS);
     expect(buckets.map((b) => b.heading)).toEqual([
       "Stephen King",
+      "Stephen King — Kids Books & Extras",
       "Richard Bachman (Stephen King)",
+      "Anne Rice",
       "Joe Hill",
       "Thomas Harris",
     ]);
-    expect(buckets[1]?.books.length).toBe(7);
-    expect(buckets[2]?.books.length).toBe(JOE_HILL_BOOKS.length);
-    expect(buckets[3]?.books.length).toBe(THOMAS_HARRIS_BOOKS.length);
+    expect(buckets[1]?.books.length).toBe(STEPHEN_KING_RELATED_BOOKS.length);
+    expect(buckets[2]?.books.length).toBe(7);
+    expect(buckets[3]?.books.length).toBe(ANNE_RICE_BOOKS.length);
+    expect(buckets[4]?.books.length).toBe(JOE_HILL_BOOKS.length);
+    expect(buckets[5]?.books.length).toBe(THOMAS_HARRIS_BOOKS.length);
   });
 
   it("validates ISBN barcodes, matches catalog titles, and assesses 1st editions vs reprints", () => {
@@ -152,12 +173,12 @@ describe("Oak Bookcase catalog and collector logic", () => {
     expect(reprint.suggestedStatus).toBe("placeholder");
   });
 
-  it("preserves custom knick-knacks in backups and drops removed brass bookends", () => {
+  it("starts with no pre-made knick-knacks and preserves user-uploaded knick-knacks in backups", () => {
     const state = createInitialBookcaseState();
-    const hasBookends = state.shelves.some((s) =>
-      s.items.some((i) => i.type === "knick-knack" && (i.kind as string) === "brass-bookends"),
+    const hasAnyStarterTrinket = state.shelves.some((s) =>
+      s.items.some((i) => i.type === "knick-knack"),
     );
-    expect(hasBookends).toBe(false);
+    expect(hasAnyStarterTrinket).toBe(false);
 
     state.customTrinkets = [
       { id: "t-1", label: "Carrie Funko", imageUrl: "data:image/webp;base64,xyz" },

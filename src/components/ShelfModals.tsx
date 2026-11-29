@@ -13,12 +13,10 @@ import {
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  KNICK_KNACK_OPTIONS,
-  KnickKnackSvg,
+  KnickKnackImage,
   compressUploadedTrinket,
-  getKnickKnackLabel,
 } from "@/components/KnickKnackArt";
-import type { BookcaseShelf, CustomTrinket, KnickKnackKind } from "@/data/types";
+import type { BookcaseShelf, CustomTrinket } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export function AddKnickKnackModal({
@@ -29,18 +27,16 @@ export function AddKnickKnackModal({
   onClose,
   onAdd,
   onSaveCustomTrinket,
+  onDeleteSavedTrinket,
 }: {
   open: boolean;
   shelves: BookcaseShelf[];
   initialShelfId: string | null;
   customTrinkets: CustomTrinket[];
   onClose: () => void;
-  onAdd: (
-    shelfId: string,
-    kind: KnickKnackKind,
-    custom?: { label: string; imageUrl: string },
-  ) => void;
+  onAdd: (shelfId: string, label: string, imageUrl: string) => void;
   onSaveCustomTrinket: (label: string, imageUrl: string) => void;
+  onDeleteSavedTrinket: (trinketId: string) => void;
 }) {
   const [selectedShelfId, setSelectedShelfId] = useState<string>(
     initialShelfId ?? shelves[0]?.id ?? "",
@@ -71,7 +67,7 @@ export function AddKnickKnackModal({
       const dataUrl = await compressUploadedTrinket(file);
       const label = customName.trim() || file.name.replace(/\.[^.]+$/, "") || "My Knick-Knack";
       onSaveCustomTrinket(label, dataUrl);
-      onAdd(activeShelf.id, "custom", { label, imageUrl: dataUrl });
+      onAdd(activeShelf.id, label, dataUrl);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not upload that knick-knack photo.");
@@ -88,7 +84,7 @@ export function AddKnickKnackModal({
             Add a Knick-Knack to {activeShelf.name}
           </DialogTitle>
           <DialogDescription className="text-[17px] text-muted-foreground">
-            Pick a shelf figurine or curio below, or upload a photo of your own collectible to add more later.
+            Upload a photo or cutout PNG of your own Funko Pop, figurine, or keepsake to place on your wooden shelf.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,77 +114,26 @@ export function AddKnickKnackModal({
           </div>
         )}
 
-        <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {KNICK_KNACK_OPTIONS.map((item) => (
-            <button
-              key={item.kind}
-              type="button"
-              onClick={() => {
-                onAdd(activeShelf.id, item.kind);
-                onClose();
-              }}
-              className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-background p-3.5 text-left transition-colors hover:border-wood-frame hover:bg-secondary"
-            >
-              <div className="bookcase-bay flex h-20 w-20 shrink-0 items-end justify-center rounded-lg p-1.5">
-                <KnickKnackSvg kind={item.kind} className="shelf-trinket-shadow h-16 w-16" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[18px] leading-snug font-bold text-foreground">{item.label}</div>
-                <div className="mt-0.5 text-[15px] leading-snug text-muted-foreground">{item.description}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-
-        {customTrinkets.length > 0 && (
-          <div className="mt-2 space-y-2 border-t border-border pt-3">
-            <h3 className="text-[18px] font-bold text-foreground">Your Saved Custom Knick-Knacks</h3>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {customTrinkets.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    onAdd(activeShelf.id, "custom", { label: item.label, imageUrl: item.imageUrl });
-                    onClose();
-                  }}
-                  className="flex cursor-pointer items-center gap-3.5 rounded-xl border-2 border-border bg-background p-2.5 text-left hover:border-wood-frame hover:bg-secondary"
-                >
-                  <div className="bookcase-bay flex h-16 w-16 shrink-0 items-end justify-center rounded-lg p-1">
-                    <KnickKnackSvg
-                      kind="custom"
-                      customImageUrl={item.imageUrl}
-                      customLabel={item.label}
-                      className="h-14 w-14"
-                    />
-                  </div>
-                  <span className="truncate text-[17px] font-bold text-foreground">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Upload Custom Knick-Knack Photo */}
-        <div className="mt-2 space-y-2.5 rounded-xl border-2 border-dashed border-wood-frame/60 bg-secondary/50 p-4">
-          <h3 className="text-[18px] font-bold text-foreground">Add Your Own Knick-Knack</h3>
+        <div className="mt-1 space-y-3 rounded-xl border-2 border-dashed border-wood-frame/70 bg-secondary/50 p-4">
+          <h3 className="text-[19px] font-bold text-foreground">Upload Your Own Knick-Knack</h3>
           <p className="text-[15px] text-muted-foreground">
-            Upload a photo or transparent PNG of any Funko Pop, statue, or keepsake to place on your shelf.
+            Tip: On iPhone, press and hold any object in your Photos app to copy/save a cutout sticker with no background, then upload it here so it sits right on the wood!
           </p>
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <input
               type="text"
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              placeholder="Name (e.g. Carrie Funko, Brass Lantern)"
+              placeholder="Name (e.g. Pennywise Funko, Paper Boat)"
               aria-label="Custom knick-knack name"
-              className="min-h-[48px] flex-1 rounded-xl border-2 border-input bg-background px-3.5 text-[17px] text-foreground focus:border-primary focus:outline-none"
+              className="min-h-[52px] flex-1 rounded-xl border-2 border-input bg-background px-3.5 text-[18px] text-foreground focus:border-primary focus:outline-none"
             />
             <button
               type="button"
               disabled={uploading}
               onClick={() => customFileRef.current?.click()}
-              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-[17px] font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-[18px] font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
               {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
               Upload Photo
@@ -203,6 +148,49 @@ export function AddKnickKnackModal({
             />
           </div>
         </div>
+
+        {customTrinkets.length > 0 && (
+          <div className="mt-2 space-y-2.5 border-t border-border pt-3">
+            <h3 className="text-[18px] font-bold text-foreground">Your Uploaded Knick-Knacks</h3>
+            <p className="text-[15px] text-muted-foreground">
+              Tap any saved photo below to place another copy onto {activeShelf.name}.
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {customTrinkets.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-2 rounded-xl border-2 border-border bg-background p-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAdd(activeShelf.id, item.label, item.imageUrl);
+                      onClose();
+                    }}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 text-left hover:bg-secondary"
+                  >
+                    <div className="bookcase-bay flex h-16 w-16 shrink-0 items-end justify-center rounded-lg p-1">
+                      <KnickKnackImage
+                        imageUrl={item.imageUrl}
+                        label={item.label}
+                        className="shelf-trinket-shadow h-14 w-14"
+                      />
+                    </div>
+                    <span className="truncate text-[17px] font-bold text-foreground">{item.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteSavedTrinket(item.id)}
+                    aria-label={`Delete saved ${item.label}`}
+                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                  >
+                    <Trash2 className="h-5 w-5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -218,9 +206,8 @@ export function ManageKnickKnackModal({
   target: {
     shelfId: string;
     itemId: string;
-    kind: KnickKnackKind;
-    customLabel?: string;
-    customImageUrl?: string;
+    customLabel: string;
+    customImageUrl: string;
   } | null;
   shelves: BookcaseShelf[];
   onClose: () => void;
@@ -237,17 +224,16 @@ export function ManageKnickKnackModal({
       <DialogContent className="max-w-md border-2 border-wood-frame bg-card p-6">
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-serif text-2xl font-bold">
-            {getKnickKnackLabel(target.kind, target.customLabel)}
+            {target.customLabel}
           </DialogTitle>
           <DialogDescription className="text-[18px] text-muted-foreground">
             Spot {idx + 1} of {shelf.items.length} on {shelf.name}
           </DialogDescription>
         </DialogHeader>
         <div className="bookcase-bay my-2 flex justify-center rounded-xl p-4">
-          <KnickKnackSvg
-            kind={target.kind}
-            customImageUrl={target.customImageUrl}
-            customLabel={target.customLabel}
+          <KnickKnackImage
+            imageUrl={target.customImageUrl}
+            label={target.customLabel}
             className="shelf-trinket-shadow h-36 w-36"
           />
         </div>

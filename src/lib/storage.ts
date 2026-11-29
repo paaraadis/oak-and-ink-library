@@ -14,21 +14,6 @@ import type {
 export const STORAGE_KEY = "my-oak-bookcase:v1";
 
 const VALID_STATUSES: EditionStatus[] = ["first-edition", "placeholder", "not-owned"];
-const VALID_KNICK_KNACKS: KnickKnackKind[] = [
-  "funko-king",
-  "funko-clown",
-  "funko-overlook",
-  "paper-boat",
-  "room-237-key",
-  "moth-cloche",
-  "pothos-plant",
-  "vintage-typewriter",
-  "steaming-mug",
-  "candle",
-  "red-balloon",
-  "book-stack",
-  "custom",
-];
 
 export function createInitialBookcaseState(): BookcaseState {
   return {
@@ -40,13 +25,10 @@ export function createInitialBookcaseState(): BookcaseState {
         id: "shelf-top",
         name: "Top Shelf",
         items: [
-          { id: "kk-1", type: "knick-knack", kind: "pothos-plant" },
           { id: "bi-1", type: "book", bookId: "sk-carrie" },
           { id: "bi-2", type: "book", bookId: "sk-salems-lot" },
           { id: "bi-3", type: "book", bookId: "sk-shining" },
           { id: "bi-4", type: "book", bookId: "sk-stand" },
-          { id: "kk-2", type: "knick-knack", kind: "funko-king" },
-          { id: "kk-7", type: "knick-knack", kind: "room-237-key" },
         ],
       },
       {
@@ -54,25 +36,20 @@ export function createInitialBookcaseState(): BookcaseState {
         name: "Middle Shelf",
         items: [
           { id: "bi-5", type: "book", bookId: "sk-it" },
-          { id: "kk-3", type: "knick-knack", kind: "paper-boat" },
-          { id: "kk-8", type: "knick-knack", kind: "funko-clown" },
           { id: "bi-6", type: "book", bookId: "sk-pet-sematary" },
           { id: "bi-7", type: "book", bookId: "sk-misery" },
           { id: "bi-8", type: "book", bookId: "rb-long-walk" },
-          { id: "kk-4", type: "knick-knack", kind: "vintage-typewriter" },
         ],
       },
       {
         id: "shelf-bottom",
         name: "Bottom Shelf",
         items: [
-          { id: "kk-5", type: "knick-knack", kind: "candle" },
           { id: "bi-9", type: "book", bookId: "th-red-dragon" },
           { id: "bi-10", type: "book", bookId: "th-silence-lambs" },
-          { id: "kk-9", type: "knick-knack", kind: "moth-cloche" },
           { id: "bi-11", type: "book", bookId: "jh-heart-shaped-box" },
           { id: "bi-12", type: "book", bookId: "jh-nos4a2" },
-          { id: "kk-6", type: "knick-knack", kind: "steaming-mug" },
+          { id: "bi-13", type: "book", bookId: "ar-interview-vampire" },
         ],
       },
     ],
@@ -89,6 +66,7 @@ export function createInitialBookcaseState(): BookcaseState {
       "th-silence-lambs": { status: "first-edition", notes: "1988 St. Martin's Press first edition, full number line." },
       "jh-heart-shaped-box": { status: "first-edition", notes: "2007 William Morrow 1st printing." },
       "jh-nos4a2": { status: "first-edition", notes: "2013 William Morrow 1st edition with red ribbon marker." },
+      "ar-interview-vampire": { status: "placeholder", notes: "Looking for a clean 1976 Knopf first edition with unclipped jacket." },
     },
   };
 }
@@ -195,30 +173,21 @@ export function parseBackupJson(raw: string): BookcaseState | null {
           items.push({ id: it["id"], type: "book", bookId: it["bookId"] });
         } else if (
           it["type"] === "knick-knack" &&
-          typeof it["kind"] === "string" &&
-          VALID_KNICK_KNACKS.includes(it["kind"] as KnickKnackKind)
+          it["kind"] === "custom" &&
+          typeof it["customImageUrl"] === "string" &&
+          (it["customImageUrl"].startsWith("data:image/") ||
+            it["customImageUrl"].startsWith("https://"))
         ) {
-          const kind = it["kind"] as KnickKnackKind;
-          if (kind === "custom") {
-            if (
-              typeof it["customImageUrl"] === "string" &&
-              (it["customImageUrl"].startsWith("data:image/") ||
-                it["customImageUrl"].startsWith("https://"))
-            ) {
-              items.push({
-                id: it["id"],
-                type: "knick-knack",
-                kind: "custom",
-                customLabel:
-                  typeof it["customLabel"] === "string" && it["customLabel"].trim()
-                    ? it["customLabel"].trim()
-                    : "My Knick-Knack",
-                customImageUrl: it["customImageUrl"],
-              });
-            }
-          } else {
-            items.push({ id: it["id"], type: "knick-knack", kind });
-          }
+          items.push({
+            id: it["id"],
+            type: "knick-knack",
+            kind: "custom",
+            customLabel:
+              typeof it["customLabel"] === "string" && it["customLabel"].trim()
+                ? it["customLabel"].trim()
+                : "My Knick-Knack",
+            customImageUrl: it["customImageUrl"],
+          });
         }
       }
       shelves.push({ id: s["id"], name: s["name"], items });

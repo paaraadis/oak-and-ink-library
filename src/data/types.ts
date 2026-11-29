@@ -10,20 +10,7 @@ export type ClothTone =
   | "cloth-umber"
   | "cloth-teal";
 
-export type KnickKnackKind =
-  | "funko-king"
-  | "funko-clown"
-  | "funko-overlook"
-  | "paper-boat"
-  | "room-237-key"
-  | "moth-cloche"
-  | "pothos-plant"
-  | "vintage-typewriter"
-  | "steaming-mug"
-  | "candle"
-  | "red-balloon"
-  | "book-stack"
-  | "custom";
+export type KnickKnackKind = "custom";
 
 export interface CustomTrinket {
   id: string;
@@ -55,8 +42,8 @@ export type ShelfItem =
       id: string;
       type: "knick-knack";
       kind: KnickKnackKind;
-      customLabel?: string;
-      customImageUrl?: string;
+      customLabel: string;
+      customImageUrl: string;
     };
 
 export interface BookcaseShelf {

@@ -449,7 +449,7 @@ export function BarcodeScannerModal({
               </div>
             ) : (
               <p className="border-t border-border pt-3 text-[16px] text-muted-foreground">
-                This ISBN isn't matched to one of the Stephen King, Joe Hill, or Thomas Harris titles in your catalog. To attach it to a specific book, open that book first and tap Scan Barcode.
+                This ISBN isn't matched to one of the Stephen King, Anne Rice, Joe Hill, or Thomas Harris titles in your catalog. To attach it to a specific book, open that book first and tap Scan Barcode.
               </p>
             )}
           </div>

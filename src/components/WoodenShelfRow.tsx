@@ -1,13 +1,9 @@
 import { Pencil, Sparkles } from "lucide-react";
 import { BookItem } from "@/components/BookItem";
-import {
-  KnickKnackSvg,
-  getKnickKnackLabel,
-  getKnickKnackShelfClass,
-} from "@/components/KnickKnackArt";
+import { KnickKnackImage } from "@/components/KnickKnackArt";
 import { BOOK_BY_ID } from "@/data/otherAuthorsBooks";
 import { cn } from "@/lib/utils";
-import type { BookUserRecord, BookcaseShelf, KnickKnackKind, ShelfItem, ViewMode } from "@/data/types";
+import type { BookUserRecord, BookcaseShelf, ShelfItem, ViewMode } from "@/data/types";
 
 interface WoodenShelfRowProps {
   shelf: BookcaseShelf;
@@ -19,9 +15,8 @@ interface WoodenShelfRowProps {
   onSelectKnickKnack: (
     shelfId: string,
     itemId: string,
-    kind: KnickKnackKind,
-    customLabel?: string,
-    customImageUrl?: string,
+    customLabel: string,
+    customImageUrl: string,
   ) => void;
   onAddKnickKnack: (shelf: BookcaseShelf) => void;
   onEditShelf: (shelf: BookcaseShelf) => void;
@@ -95,7 +90,7 @@ export function WoodenShelfRow({
           >
             {displayItems.map((item) => {
               if (item.type === "knick-knack") {
-                const label = getKnickKnackLabel(item.kind, item.customLabel);
+                const label = item.customLabel || "My Knick-Knack";
                 return (
                   <button
                     key={item.id}
@@ -104,8 +99,7 @@ export function WoodenShelfRow({
                       onSelectKnickKnack(
                         shelf.id,
                         item.id,
-                        item.kind,
-                        item.customLabel,
+                        label,
                         item.customImageUrl,
                       )
                     }
@@ -116,11 +110,10 @@ export function WoodenShelfRow({
                     aria-label={`${label} — tap to move or remove`}
                     title={`${label} (tap to move or remove)`}
                   >
-                    <KnickKnackSvg
-                      kind={item.kind}
-                      customImageUrl={item.customImageUrl}
-                      customLabel={item.customLabel}
-                      className={getKnickKnackShelfClass(item.kind)}
+                    <KnickKnackImage
+                      imageUrl={item.customImageUrl}
+                      label={label}
+                      className="h-[132px] max-w-[116px]"
                     />
                   </button>
                 );
