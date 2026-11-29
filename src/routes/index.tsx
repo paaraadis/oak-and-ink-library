@@ -361,53 +361,56 @@ function BookcaseHome() {
 
   return (
     <div className="min-h-screen bg-background pb-12 text-foreground">
-      {/* Top Warm Header */}
-      <header className="border-b-2 border-border bg-card shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              My Oak Bookcase
-            </h1>
-            <p className="mt-1 text-[18px] text-muted-foreground">
-              <span className="font-bold text-foreground">{counts.firstEditions}</span> First Editions
-              <span className="mx-2">•</span>
-              <span className="font-bold text-placeholder-foreground">{counts.placeholders}</span>{" "}
-              Placeholders to Upgrade
-            </p>
+      {/* Dark Header & Controls Panel with Metallic Gold Borders */}
+      <div className="gilded-header-panel">
+        <header className="border-b border-gold/25">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <div>
+              <h1 className="font-serif text-3xl font-bold tracking-tight text-amber-50 sm:text-4xl">
+                My Oak Bookcase
+              </h1>
+              <p className="mt-1 text-[18px] text-stone-300">
+                <span className="font-bold text-amber-200">{counts.firstEditions}</span> First Editions
+                <span className="mx-2 text-gold/60">•</span>
+                <span className="font-bold text-amber-300">{counts.placeholders}</span>{" "}
+                Placeholders to Upgrade
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="gold-control inline-flex min-h-[52px] cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-[19px] font-bold transition-all hover:brightness-110"
+            >
+              <Settings className="h-6 w-6 text-gold" />
+              Settings
+            </button>
           </div>
+        </header>
 
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="inline-flex min-h-[52px] cursor-pointer items-center gap-2 rounded-xl border-2 border-primary bg-background px-5 py-2.5 text-[19px] font-bold text-foreground transition-colors hover:bg-secondary"
-          >
-            <Settings className="h-6 w-6" />
-            Settings
-          </button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-3 pt-5 sm:px-6">
         {/* Big Search Bar, Shopping List Filter, and Cover/Spine Toggle */}
-        <section aria-label="Search and view controls" className="space-y-3.5 pb-5">
+        <section
+          aria-label="Search and view controls"
+          className="mx-auto max-w-6xl space-y-3.5 px-4 pt-5 pb-6 sm:px-6"
+        >
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-6 w-6 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-6 w-6 -translate-y-1/2 text-gold/80" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search title, Stephen King, Richard Bachman, Anne Rice, Joe Hill, Thomas Harris, or notes..."
               aria-label="Search books"
-              className="min-h-[58px] w-full rounded-2xl border-2 border-wood-frame/70 bg-card pr-14 pl-13 text-[19px] text-foreground shadow-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="gold-control min-h-[58px] w-full rounded-2xl pr-14 pl-13 text-[19px] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-gold/50"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-3 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground hover:bg-accent"
+                className="gold-control absolute top-1/2 right-3 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full hover:brightness-110"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5 text-gold" />
               </button>
             )}
           </div>
@@ -417,7 +420,7 @@ function BookcaseHome() {
               <button
                 type="button"
                 onClick={() => setScannerOpen(true)}
-                className="inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl border-2 border-wood-dark bg-wood-frame px-4 py-2.5 text-[18px] font-bold text-wood-text shadow-sm transition-colors hover:bg-wood-plank"
+                className="gold-control-active inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110"
               >
                 <Barcode className="h-6 w-6 shrink-0 text-gold" />
                 Scan Barcode
@@ -429,9 +432,9 @@ function BookcaseHome() {
                   onClick={() =>
                     setAddKnickDialog({ open: true, shelfId: state.shelves[0]?.id ?? null })
                   }
-                  className="inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl border-2 border-gold-deep bg-card px-4 py-2.5 text-[18px] font-bold text-foreground shadow-sm transition-colors hover:bg-secondary"
+                  className="gold-control inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110"
                 >
-                  <Sparkles className="h-5 w-5 shrink-0 text-gold-deep" />
+                  <Sparkles className="h-5 w-5 shrink-0 text-gold" />
                   Add Knick-Knack
                 </button>
               )}
@@ -441,19 +444,17 @@ function BookcaseHome() {
                 onClick={() => setPlaceholdersOnly((prev) => !prev)}
                 aria-pressed={placeholdersOnly}
                 className={cn(
-                  "inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-[18px] font-bold transition-colors",
-                  placeholdersOnly
-                    ? "border-placeholder-border bg-placeholder text-placeholder-foreground shadow-sm"
-                    : "border-primary bg-card text-foreground hover:bg-secondary",
+                  "inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110",
+                  placeholdersOnly ? "gold-control-active" : "gold-control",
                 )}
               >
-                <ShoppingBag className="h-5 w-5 shrink-0" />
+                <ShoppingBag className="h-5 w-5 shrink-0 text-gold" />
                 Placeholders ({counts.placeholders})
               </button>
             </div>
 
             <div
-              className="inline-flex rounded-xl border-2 border-wood-frame/70 bg-card p-1"
+              className="gold-control inline-flex rounded-xl p-1"
               role="group"
               aria-label="Book display style"
             >
@@ -462,13 +463,13 @@ function BookcaseHome() {
                 onClick={() => updateState((prev) => ({ ...prev, viewMode: "spine" }))}
                 aria-pressed={state.viewMode === "spine"}
                 className={cn(
-                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-colors",
+                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-all",
                   state.viewMode === "spine"
-                    ? "bg-wood-frame text-wood-text"
-                    : "text-foreground hover:bg-secondary",
+                    ? "gold-control-active"
+                    : "text-stone-200 hover:text-amber-100",
                 )}
               >
-                <Columns3 className="h-5 w-5" />
+                <Columns3 className="h-5 w-5 text-gold" />
                 Book Spine View
               </button>
               <button
@@ -476,13 +477,13 @@ function BookcaseHome() {
                 onClick={() => updateState((prev) => ({ ...prev, viewMode: "cover" }))}
                 aria-pressed={state.viewMode === "cover"}
                 className={cn(
-                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-colors",
+                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-all",
                   state.viewMode === "cover"
-                    ? "bg-wood-frame text-wood-text"
-                    : "text-foreground hover:bg-secondary",
+                    ? "gold-control-active"
+                    : "text-stone-200 hover:text-amber-100",
                 )}
               >
-                <BookOpen className="h-5 w-5" />
+                <BookOpen className="h-5 w-5 text-gold" />
                 Front Cover View
               </button>
             </div>
@@ -490,7 +491,7 @@ function BookcaseHome() {
 
           {/* Clear Sort By Buttons */}
           <div className="space-y-2">
-            <span className="block text-[18px] font-bold text-foreground">Sort By:</span>
+            <span className="block text-[18px] font-bold text-amber-100/90">Sort By:</span>
             <div className="flex flex-wrap gap-2">
               {SORT_BUTTONS.map((btn) => {
                 const active = sortMode === btn.mode && !placeholdersOnly;
@@ -504,10 +505,8 @@ function BookcaseHome() {
                     }}
                     aria-pressed={active}
                     className={cn(
-                      "min-h-[48px] cursor-pointer rounded-xl border-2 px-4 py-2 text-[18px] font-bold transition-colors",
-                      active
-                        ? "border-wood-dark bg-wood-frame text-wood-text shadow-sm"
-                        : "border-border bg-card text-foreground hover:bg-secondary",
+                      "min-h-[48px] cursor-pointer rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-110",
+                      active ? "gold-control-active" : "gold-control",
                     )}
                   >
                     {btn.label}
@@ -517,7 +516,9 @@ function BookcaseHome() {
             </div>
           </div>
         </section>
+      </div>
 
+      <main className="mx-auto max-w-6xl px-3 pt-6 sm:px-6">
         {/* Realistic Oak & Mahogany Bookcase Container with Vertical Side Borders */}
         <div className="bookcase-shell overflow-hidden rounded-2xl">
           {/* Carved Top Crown Molding */}
