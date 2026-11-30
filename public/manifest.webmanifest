@@ -1,6 +1,6 @@
 {
-  "name": "My Oak Bookcase",
-  "short_name": "My Bookcase",
+  "name": "Pams Bookshelf",
+  "short_name": "Pams Bookshelf",
   "description": "A warm wooden bookcase for tracking Stephen King, Richard Bachman, Joe Hill, and Thomas Harris first editions and placeholder copies.",
   "start_url": "/",
   "scope": "/",

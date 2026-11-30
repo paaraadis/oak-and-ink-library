@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord } from "@/data/types";
 import {
@@ -86,15 +87,18 @@ export function CoverEditionModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-2 border-wood-frame bg-card p-5 sm:p-7">
-        <DialogHeader className="text-left">
-          <DialogTitle className="font-serif text-2xl font-bold text-foreground sm:text-3xl">
+      <DialogContent className="gilded-dialog max-h-[92vh] max-w-3xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
+        <GothicModalArchHeader />
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink sm:text-3xl">
             Choose Cover Edition for {book.title}
           </DialogTitle>
-          <DialogDescription className="text-[18px] text-muted-foreground">
+          <DialogDescription className="text-[18px] text-gilded-muted">
             Pick the printing that matches your copy (1st edition, early printing, or republication), or upload your own photo.
           </DialogDescription>
         </DialogHeader>
+
+        <GothicFiligreeDivider />
 
         {/* Upload Your Own Photo + Reset */}
         <div className="mt-2 flex flex-wrap gap-3">
@@ -102,9 +106,9 @@ export function CoverEditionModal({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[54px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary px-5 py-2.5 text-[19px] font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            className="gold-control-active inline-flex min-h-[54px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 py-2.5 text-[19px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
           >
-            <Camera className="h-6 w-6 shrink-0" />
+            <Camera className="h-6 w-6 shrink-0 text-gold" />
             {uploading ? "Saving Photo..." : "Upload Your Own Photo"}
           </button>
           <input
@@ -124,9 +128,9 @@ export function CoverEditionModal({
                 toast.success("Switched back to the default book cover.");
                 onClose();
               }}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-4 py-2.5 text-[18px] font-bold text-foreground hover:bg-secondary"
+              className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
             >
-              <RotateCcw className="h-5 w-5 shrink-0" />
+              <RotateCcw className="h-5 w-5 shrink-0 text-gold" />
               Use Default Cover
             </button>
           )}
@@ -148,10 +152,8 @@ export function CoverEditionModal({
                 onClick={() => setFilter(tab.id)}
                 aria-pressed={filter === tab.id}
                 className={cn(
-                  "min-h-[46px] cursor-pointer rounded-xl border-2 px-4 py-1.5 text-[18px] font-bold transition-colors",
-                  filter === tab.id
-                    ? "border-wood-dark bg-wood-frame text-wood-text"
-                    : "border-border bg-background text-foreground hover:bg-secondary",
+                  "min-h-[46px] cursor-pointer rounded-xl px-4 py-1.5 text-[18px] font-bold transition-all hover:brightness-115",
+                  filter === tab.id ? "gold-control-active" : "gold-control",
                 )}
               >
                 {tab.label}
@@ -163,16 +165,16 @@ export function CoverEditionModal({
         {/* Published Edition Covers Grid */}
         <div className="mt-3">
           {loading ? (
-            <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-xl border border-border bg-secondary/50 p-6 text-center text-[19px] text-muted-foreground">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="gilded-recessed-panel flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-xl p-6 text-center text-[19px] text-gilded-muted">
+              <Loader2 className="h-8 w-8 animate-spin text-gold" />
               Looking up published editions of {book.title}...
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-border bg-secondary/50 p-5 text-[18px] text-foreground">
+            <div className="gilded-recessed-panel rounded-xl p-5 text-[18px] text-gilded-ink">
               {error}
             </div>
           ) : visibleEditions.length === 0 ? (
-            <div className="rounded-xl border border-border bg-secondary/50 p-5 text-[18px] text-muted-foreground">
+            <div className="gilded-recessed-panel rounded-xl p-5 text-[18px] text-gilded-muted">
               No matching edition covers found in this group. Try All Editions or tap Upload Your Own Photo above.
             </div>
           ) : (
@@ -190,8 +192,8 @@ export function CoverEditionModal({
                       onClose();
                     }}
                     className={cn(
-                      "group flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 bg-background p-2.5 text-left transition-colors hover:border-wood-frame hover:bg-secondary/60",
-                      selected ? "border-gold-deep bg-gold/20" : "border-border",
+                      "group flex cursor-pointer flex-col overflow-hidden rounded-xl p-2.5 text-left transition-all hover:brightness-115",
+                      selected ? "gold-control-active" : "gold-control",
                     )}
                   >
                     <div className="relative mx-auto aspect-[2/3] w-full max-w-[150px] overflow-hidden rounded-md bg-wood-back shadow-sm">
@@ -214,12 +216,12 @@ export function CoverEditionModal({
                           "inline-block rounded-md px-2 py-0.5 text-[14px] font-bold",
                           isFirstEra
                             ? "gold-ribbon-badge"
-                            : "bg-secondary text-secondary-foreground",
+                            : "border border-gold/40 bg-obsidian text-gold",
                         )}
                       >
                         {ed.editionTag}
                       </span>
-                      <p className="line-clamp-2 text-[16px] leading-snug font-semibold text-foreground">
+                      <p className="line-clamp-2 text-[16px] leading-snug font-semibold text-gilded-ink">
                         {ed.label}
                       </p>
                     </div>

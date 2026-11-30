@@ -1,5 +1,6 @@
 import { Pencil, Sparkles } from "lucide-react";
 import { BookItem } from "@/components/BookItem";
+import { GothicBaySpandrels } from "@/components/GothicOrnaments";
 import { KnickKnackImage } from "@/components/KnickKnackArt";
 import { BOOK_BY_ID } from "@/data/otherAuthorsBooks";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function WoodenShelfRow({
       {/* Shelf Header Strip */}
       <div className="shelf-header-wood flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-wood-text sm:px-6">
         <div className="flex items-baseline gap-3">
-          <h2 className="font-serif text-[21px] font-bold tracking-wide sm:text-[23px]">
+          <h2 className="font-gothic text-[20px] font-bold tracking-wider sm:text-[22px]">
             {shelf.name}
           </h2>
           <span className="text-[17px] opacity-85">
@@ -74,7 +75,8 @@ export function WoodenShelfRow({
       </div>
 
       {/* Recessed Oak Bay with Items Standing Directly on the Wooden Plank */}
-      <div className="bookcase-bay px-4 pt-6 pb-0 sm:px-6">
+      <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
+        <GothicBaySpandrels />
         {displayItems.length === 0 ? (
           <div className="flex min-h-[168px] items-center justify-center pb-6 text-center text-[18px] text-wood-text/80">
             {searchActive

@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, EditionStatus } from "@/data/types";
 import { lookupBookByIsbn, type IsbnLookupResult } from "@/lib/isbnLookup";
@@ -219,16 +220,19 @@ export function BarcodeScannerModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-2 border-wood-frame bg-card p-5 text-card-foreground sm:p-6">
+      <DialogContent className="gilded-dialog max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
+        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
-          <DialogTitle className="flex items-center gap-2 font-serif text-2xl font-bold">
-            <Barcode className="h-7 w-7 shrink-0 text-primary" />
+          <DialogTitle className="font-gothic flex items-center gap-2.5 text-2xl font-bold tracking-wide text-gilded-ink">
+            <Barcode className="h-7 w-7 shrink-0 text-gold" />
             {targetBook ? `Scan Edition: ${targetBook.title}` : "Scan Book Barcode / ISBN"}
           </DialogTitle>
-          <DialogDescription className="text-[17px] text-muted-foreground">
+          <DialogDescription className="text-[17px] text-gilded-muted">
             Point your camera at the back-cover barcode, snap a photo, or type the ISBN to check which printing and edition you have.
           </DialogDescription>
         </DialogHeader>
+
+        <GothicFiligreeDivider />
 
         {/* Camera / Photo Action Buttons */}
         <div className="mt-1 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -236,16 +240,16 @@ export function BarcodeScannerModal({
             <button
               type="button"
               onClick={startCamera}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[18px] font-bold text-primary-foreground hover:bg-primary/90"
+              className="gold-control-active inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
             >
-              <Camera className="h-5 w-5 shrink-0" />
+              <Camera className="h-5 w-5 shrink-0 text-gold" />
               Open Camera Scanner
             </button>
           ) : (
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-2.5 text-[18px] font-bold text-destructive-foreground hover:bg-destructive/90"
+              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/85 px-4 py-2.5 text-[18px] font-bold text-destructive-foreground hover:bg-destructive"
             >
               <StopCircle className="h-5 w-5 shrink-0" />
               Stop Camera
@@ -255,9 +259,9 @@ export function BarcodeScannerModal({
           <button
             type="button"
             onClick={() => photoInputRef.current?.click()}
-            className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-4 py-2.5 text-[18px] font-bold text-foreground hover:bg-secondary"
+            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
           >
-            <Upload className="h-5 w-5 shrink-0" />
+            <Upload className="h-5 w-5 shrink-0 text-gold" />
             Photo of Barcode
           </button>
           <input
@@ -273,7 +277,7 @@ export function BarcodeScannerModal({
 
         {/* Live Camera Viewfinder */}
         {cameraActive && (
-          <div className="relative overflow-hidden rounded-xl border-2 border-wood-frame bg-wood-dark">
+          <div className="relative overflow-hidden rounded-xl border border-gold/60 bg-obsidian">
             <video
               ref={videoRef}
               playsInline
@@ -283,21 +287,21 @@ export function BarcodeScannerModal({
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-24 w-4/5 max-w-sm rounded-lg border-2 border-gold shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]" />
             </div>
-            <p className="bg-wood-dark/90 px-3 py-2 text-center text-[15px] font-semibold text-wood-text">
+            <p className="bg-obsidian/90 px-3 py-2 text-center text-[15px] font-semibold text-gold">
               Hold the barcode inside the gold frame in bright light...
             </p>
           </div>
         )}
 
         {cameraError && (
-          <p className="rounded-xl border border-placeholder-border bg-placeholder/60 px-4 py-3 text-[16px] font-semibold text-placeholder-foreground">
+          <p className="gilded-recessed-panel rounded-xl px-4 py-3 text-[16px] font-semibold text-gold">
             {cameraError}
           </p>
         )}
 
         {/* Manual ISBN Lookup */}
         <form onSubmit={handleManualSubmit} className="space-y-1.5">
-          <label htmlFor="isbn-manual-input" className="block text-[17px] font-bold text-foreground">
+          <label htmlFor="isbn-manual-input" className="font-gothic block text-[17px] font-bold tracking-wide text-gold">
             Or Type ISBN Number (10 or 13 digits)
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -308,41 +312,45 @@ export function BarcodeScannerModal({
               value={isbnInput}
               onChange={(e) => setIsbnInput(e.target.value)}
               placeholder="e.g. 9780385121675 or 0670813028"
-              className="min-h-[52px] flex-1 rounded-xl border-2 border-input bg-background px-4 text-[18px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="gold-control min-h-[52px] flex-1 rounded-xl px-4 text-[18px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-wood-frame bg-secondary px-5 py-2 text-[18px] font-bold text-foreground hover:bg-accent disabled:opacity-60"
+              className="gold-control inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
             >
-              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin text-gold" />
+              ) : (
+                <Search className="h-5 w-5 text-gold" />
+              )}
               Check Edition
             </button>
           </div>
         </form>
 
         {loading && (
-          <div className="flex items-center justify-center gap-3 rounded-xl border border-border bg-secondary/60 p-5 text-[18px] font-semibold">
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <div className="gilded-recessed-panel flex items-center justify-center gap-3 rounded-xl p-5 text-[18px] font-semibold text-gilded-ink">
+            <Loader2 className="h-6 w-6 animate-spin text-gold" />
             Looking up ISBN edition records...
           </div>
         )}
 
         {lookupError && (
-          <p className="rounded-xl border-2 border-destructive/40 bg-destructive/10 px-4 py-3 text-[17px] font-semibold text-destructive">
+          <p className="rounded-xl border border-destructive/70 bg-destructive/20 px-4 py-3 text-[17px] font-semibold text-gilded-ink">
             {lookupError}
           </p>
         )}
 
         {/* Edition Match Result */}
         {result && (
-          <div className="space-y-4 rounded-xl border-2 border-wood-frame bg-background p-4">
+          <div className="gilded-recessed-panel space-y-4 rounded-xl p-4">
             <div className="flex flex-col gap-4 sm:flex-row">
               {result.coverUrl && (
                 <img
                   src={result.coverUrl}
                   alt={`${result.title} edition cover`}
-                  className="shelf-item-shadow h-36 w-24 shrink-0 rounded-md border border-wood-dark/60 object-cover"
+                  className="shelf-item-shadow h-36 w-24 shrink-0 rounded-md border border-gold/45 object-cover"
                 />
               )}
               <div className="min-w-0 flex-1 space-y-1.5">
@@ -351,37 +359,39 @@ export function BarcodeScannerModal({
                     "inline-block rounded-md px-2.5 py-1 text-[14px] font-bold",
                     result.verdict === "likely-first"
                       ? "gold-ribbon-badge"
-                      : "border border-placeholder-border bg-placeholder text-placeholder-foreground",
+                      : "border border-gold/55 bg-obsidian-surface text-gold",
                   )}
                 >
                   {result.verdictTitle}
                 </span>
-                <h3 className="font-serif text-xl font-bold text-foreground">{result.title}</h3>
-                <p className="text-[17px] font-semibold text-foreground/85">{result.author}</p>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[16px] text-muted-foreground">
+                <h3 className="font-gothic text-xl font-bold tracking-wide text-gilded-ink">
+                  {result.title}
+                </h3>
+                <p className="text-[17px] font-semibold text-gilded-muted">{result.author}</p>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[16px] text-gilded-muted">
                   <span>ISBN: {result.isbn}</span>
-                  <span>•</span>
+                  <span className="text-gold/65">•</span>
                   <span>{result.publisher}</span>
                   {result.publishDateRaw && (
                     <>
-                      <span>•</span>
+                      <span className="text-gold/65">•</span>
                       <span>Published {result.publishDateRaw}</span>
                     </>
                   )}
                   {result.format && (
                     <>
-                      <span>•</span>
+                      <span className="text-gold/65">•</span>
                       <span>{result.format}</span>
                     </>
                   )}
                 </div>
-                <p className="pt-1 text-[16px] leading-snug text-foreground">{result.verdictSummary}</p>
+                <p className="pt-1 text-[16px] leading-snug text-gilded-ink">{result.verdictSummary}</p>
               </div>
             </div>
 
             {activeBook ? (
-              <div className="space-y-3 border-t border-border pt-3">
-                <p className="text-[16px] font-semibold text-primary">
+              <div className="space-y-3 border-t border-gold/25 pt-3">
+                <p className="text-[16px] font-semibold text-gold">
                   Matched in your catalog: {activeBook.title} (Original {activeBook.year})
                 </p>
 
@@ -390,36 +400,36 @@ export function BarcodeScannerModal({
                     type="button"
                     onClick={() => setChosenStatus("first-edition")}
                     className={cn(
-                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-[17px] font-bold",
+                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-[17px] font-bold transition-all hover:brightness-115",
                       chosenStatus === "first-edition"
-                        ? "border-gold-deep bg-gold/30 text-foreground"
-                        : "border-border bg-card text-foreground hover:bg-secondary",
+                        ? "gold-control-active"
+                        : "gold-control opacity-85 hover:opacity-100",
                     )}
                   >
-                    <BookmarkCheck className="h-5 w-5 shrink-0" />
+                    <BookmarkCheck className="h-5 w-5 shrink-0 text-gold" />
                     Mark First Edition
                   </button>
                   <button
                     type="button"
                     onClick={() => setChosenStatus("placeholder")}
                     className={cn(
-                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-[17px] font-bold",
+                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-[17px] font-bold transition-all hover:brightness-115",
                       chosenStatus === "placeholder"
-                        ? "border-placeholder-border bg-placeholder text-placeholder-foreground"
-                        : "border-border bg-card text-foreground hover:bg-secondary",
+                        ? "gold-control-placeholder"
+                        : "gold-control opacity-85 hover:opacity-100",
                     )}
                   >
-                    <ShoppingBag className="h-5 w-5 shrink-0" />
+                    <ShoppingBag className="h-5 w-5 shrink-0 text-gold" />
                     Mark Placeholder Copy
                   </button>
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2.5 text-[16px] font-semibold text-foreground">
+                <label className="flex cursor-pointer items-center gap-2.5 text-[16px] font-semibold text-gilded-ink">
                   <input
                     type="checkbox"
                     checked={appendNote}
                     onChange={(e) => setAppendNote(e.target.checked)}
-                    className="h-5 w-5 accent-primary"
+                    className="h-5 w-5 accent-gold"
                   />
                   Add publisher &amp; ISBN details to Jacket Notes
                 </label>
@@ -428,10 +438,10 @@ export function BarcodeScannerModal({
                   <button
                     type="button"
                     onClick={handleApply}
-                    className="inline-flex min-h-[52px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[18px] font-bold text-primary-foreground hover:bg-primary/90"
+                    className="gold-control-active inline-flex min-h-[52px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
                   >
-                    <Check className="h-5 w-5" />
-                    Save Edition to Bookcase
+                    <Check className="h-5 w-5 text-gold" />
+                    Save Edition to Bookshelf
                   </button>
                   {onOpenBook && !targetBook && (
                     <button
@@ -440,7 +450,7 @@ export function BarcodeScannerModal({
                         onClose();
                         onOpenBook(activeBook.id);
                       }}
-                      className="min-h-[52px] cursor-pointer rounded-xl border-2 border-primary bg-card px-4 py-2.5 text-[17px] font-bold text-foreground hover:bg-secondary"
+                      className="gold-control min-h-[52px] cursor-pointer rounded-xl px-4 py-2.5 text-[17px] font-bold transition-all hover:brightness-115"
                     >
                       Open Book Details
                     </button>
@@ -448,7 +458,7 @@ export function BarcodeScannerModal({
                 </div>
               </div>
             ) : (
-              <p className="border-t border-border pt-3 text-[16px] text-muted-foreground">
+              <p className="border-t border-gold/25 pt-3 text-[16px] text-gilded-muted">
                 This ISBN isn't matched to one of the Stephen King, Anne Rice, Joe Hill, or Thomas Harris titles in your catalog. To attach it to a specific book, open that book first and tap Scan Barcode.
               </p>
             )}

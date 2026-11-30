@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookItem } from "@/components/BookItem";
+import { GothicBaySpandrels } from "@/components/GothicOrnaments";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +55,7 @@ export function SortedPlankCase({
     <section aria-label={title}>
       <div className="shelf-header-wood px-4 py-3 text-wood-text sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-[21px] font-bold tracking-wide sm:text-[23px]">{title}</h2>
+          <h2 className="font-gothic text-[20px] font-bold tracking-wider sm:text-[22px]">{title}</h2>
           <span className="text-[18px] opacity-85">
             {books.length} {books.length === 1 ? "book" : "books"}
           </span>
@@ -72,7 +73,8 @@ export function SortedPlankCase({
       ) : (
         rows.map((rowBooks, rowIdx) => (
           <div key={rowIdx}>
-            <div className="bookcase-bay px-4 pt-6 pb-0 sm:px-6">
+            <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
+              <GothicBaySpandrels />
               <div
                 className={cn(
                   "flex flex-wrap items-end justify-center pb-2.5 sm:justify-start",

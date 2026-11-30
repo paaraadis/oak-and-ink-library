@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   KnickKnackImage,
@@ -78,19 +79,24 @@ export function AddKnickKnackModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto border-2 border-wood-frame bg-card p-5 sm:p-6">
+      <DialogContent className="gilded-dialog max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
+        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
-          <DialogTitle className="font-serif text-2xl font-bold">
+          <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             Add a Knick-Knack to {activeShelf.name}
           </DialogTitle>
-          <DialogDescription className="text-[17px] text-muted-foreground">
+          <DialogDescription className="text-[17px] text-gilded-muted">
             Upload a photo or cutout PNG of your own Funko Pop, figurine, or keepsake to place on your wooden shelf.
           </DialogDescription>
         </DialogHeader>
 
+        <GothicFiligreeDivider />
+
         {shelves.length > 1 && (
           <div className="space-y-1.5">
-            <span className="block text-[16px] font-bold text-foreground">Place on Shelf:</span>
+            <span className="font-gothic block text-[16px] font-bold tracking-wide text-gold">
+              Place on Shelf
+            </span>
             <div className="flex flex-wrap gap-2">
               {shelves.map((shelf) => {
                 const selected = shelf.id === activeShelf.id;
@@ -100,10 +106,8 @@ export function AddKnickKnackModal({
                     type="button"
                     onClick={() => setSelectedShelfId(shelf.id)}
                     className={cn(
-                      "min-h-[44px] cursor-pointer rounded-xl border-2 px-3.5 py-1.5 text-[16px] font-bold transition-colors",
-                      selected
-                        ? "border-wood-dark bg-wood-frame text-wood-text"
-                        : "border-border bg-background text-foreground hover:bg-secondary",
+                      "min-h-[44px] cursor-pointer rounded-xl px-3.5 py-1.5 text-[16px] font-bold transition-all hover:brightness-115",
+                      selected ? "gold-control-active" : "gold-control",
                     )}
                   >
                     {shelf.name}
@@ -115,9 +119,11 @@ export function AddKnickKnackModal({
         )}
 
         {/* Upload Custom Knick-Knack Photo */}
-        <div className="mt-1 space-y-3 rounded-xl border-2 border-dashed border-wood-frame/70 bg-secondary/50 p-4">
-          <h3 className="text-[19px] font-bold text-foreground">Upload Your Own Knick-Knack</h3>
-          <p className="text-[15px] text-muted-foreground">
+        <div className="gilded-recessed-panel mt-1 space-y-3 rounded-xl border-dashed p-4">
+          <h3 className="font-gothic text-[19px] font-bold tracking-wide text-gold">
+            Upload Your Own Knick-Knack
+          </h3>
+          <p className="text-[15px] text-gilded-muted">
             Tip: On iPhone, press and hold any object in your Photos app to copy/save a cutout sticker with no background, then upload it here so it sits right on the wood!
           </p>
           <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -127,15 +133,19 @@ export function AddKnickKnackModal({
               onChange={(e) => setCustomName(e.target.value)}
               placeholder="Name (e.g. Pennywise Funko, Paper Boat)"
               aria-label="Custom knick-knack name"
-              className="min-h-[52px] flex-1 rounded-xl border-2 border-input bg-background px-3.5 text-[18px] text-foreground focus:border-primary focus:outline-none"
+              className="gold-control min-h-[52px] flex-1 rounded-xl px-3.5 text-[18px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
             <button
               type="button"
               disabled={uploading}
               onClick={() => customFileRef.current?.click()}
-              className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-[18px] font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              className="gold-control-active inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
             >
-              {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
+              {uploading ? (
+                <Loader2 className="h-5 w-5 animate-spin text-gold" />
+              ) : (
+                <ImagePlus className="h-5 w-5 text-gold" />
+              )}
               Upload Photo
             </button>
             <input
@@ -150,16 +160,18 @@ export function AddKnickKnackModal({
         </div>
 
         {customTrinkets.length > 0 && (
-          <div className="mt-2 space-y-2.5 border-t border-border pt-3">
-            <h3 className="text-[18px] font-bold text-foreground">Your Uploaded Knick-Knacks</h3>
-            <p className="text-[15px] text-muted-foreground">
+          <div className="mt-2 space-y-2.5 border-t border-gold/25 pt-3">
+            <h3 className="font-gothic text-[18px] font-bold tracking-wide text-gold">
+              Your Uploaded Knick-Knacks
+            </h3>
+            <p className="text-[15px] text-gilded-muted">
               Tap any saved photo below to place another copy onto {activeShelf.name}.
             </p>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {customTrinkets.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2 rounded-xl border-2 border-border bg-background p-2"
+                  className="gold-control flex items-center gap-2 rounded-xl p-2"
                 >
                   <button
                     type="button"
@@ -167,22 +179,22 @@ export function AddKnickKnackModal({
                       onAdd(activeShelf.id, item.label, item.imageUrl);
                       onClose();
                     }}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 text-left hover:bg-secondary"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 text-left transition-colors hover:bg-gold/10"
                   >
-                    <div className="bookcase-bay flex h-16 w-16 shrink-0 items-end justify-center rounded-lg p-1">
+                    <div className="bookcase-bay flex h-16 w-16 shrink-0 items-end justify-center rounded-lg border border-gold/30 p-1">
                       <KnickKnackImage
                         imageUrl={item.imageUrl}
                         label={item.label}
                         className="shelf-trinket-shadow h-14 w-14"
                       />
                     </div>
-                    <span className="truncate text-[17px] font-bold text-foreground">{item.label}</span>
+                    <span className="truncate text-[17px] font-bold text-gilded-ink">{item.label}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteSavedTrinket(item.id)}
                     aria-label={`Delete saved ${item.label}`}
-                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gilded-muted transition-colors hover:bg-destructive/20 hover:text-destructive"
                   >
                     <Trash2 className="h-5 w-5" />
                   </button>
@@ -221,16 +233,17 @@ export function ManageKnickKnackModal({
 
   return (
     <Dialog open={Boolean(target)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md border-2 border-wood-frame bg-card p-6">
+      <DialogContent className="gilded-dialog max-w-md rounded-2xl p-6 text-gilded-ink">
+        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
-          <DialogTitle className="font-serif text-2xl font-bold">
+          <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             {target.customLabel}
           </DialogTitle>
-          <DialogDescription className="text-[18px] text-muted-foreground">
+          <DialogDescription className="text-[18px] text-gilded-muted">
             Spot {idx + 1} of {shelf.items.length} on {shelf.name}
           </DialogDescription>
         </DialogHeader>
-        <div className="bookcase-bay my-2 flex justify-center rounded-xl p-4">
+        <div className="bookcase-bay my-2 flex justify-center rounded-xl border border-gold/35 p-4">
           <KnickKnackImage
             imageUrl={target.customImageUrl}
             label={target.customLabel}
@@ -242,19 +255,19 @@ export function ManageKnickKnackModal({
             type="button"
             disabled={idx <= 0}
             onClick={() => onMove(shelf.id, target.itemId, -1)}
-            className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-4 py-2 text-[18px] font-bold hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5 text-gold" />
             Move Left
           </button>
           <button
             type="button"
             disabled={idx >= shelf.items.length - 1}
             onClick={() => onMove(shelf.id, target.itemId, 1)}
-            className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-4 py-2 text-[18px] font-bold hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Move Right
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="h-5 w-5 text-gold" />
           </button>
         </div>
         <button
@@ -263,7 +276,7 @@ export function ManageKnickKnackModal({
             onRemove(shelf.id, target.itemId);
             onClose();
           }}
-          className="mt-2 inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-2 text-[18px] font-bold text-destructive-foreground hover:bg-destructive/90"
+          className="mt-2 inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/85 px-4 py-2 text-[18px] font-bold text-destructive-foreground transition-all hover:bg-destructive"
         >
           <Trash2 className="h-5 w-5" />
           Remove from Shelf
@@ -308,19 +321,22 @@ export function EditShelfModal({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md border-2 border-wood-frame bg-card p-6">
+      <DialogContent className="gilded-dialog max-w-md rounded-2xl p-6 text-gilded-ink">
+        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
-          <DialogTitle className="font-serif text-2xl font-bold">
+          <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             {isNew ? "Add a Wooden Shelf" : "Edit Shelf"}
           </DialogTitle>
-          <DialogDescription className="text-[18px] text-muted-foreground">
+          <DialogDescription className="text-[18px] text-gilded-muted">
             Name your shelf to match your real-life bookcase.
           </DialogDescription>
         </DialogHeader>
 
+        <GothicFiligreeDivider />
+
         <form onSubmit={handleSubmit} className="mt-2 space-y-4">
           <div>
-            <label htmlFor="shelf-name-input" className="block text-[18px] font-bold">
+            <label htmlFor="shelf-name-input" className="font-gothic block text-[18px] font-bold tracking-wide text-gold">
               Shelf Name
             </label>
             <input
@@ -332,38 +348,38 @@ export function EditShelfModal({
                 setError("");
               }}
               placeholder="e.g. Top Shelf, Hallway Case, Dark Tower Row"
-              className="mt-1.5 min-h-[52px] w-full rounded-xl border-2 border-input bg-background px-4 text-[19px] text-foreground focus:border-primary focus:outline-none"
+              className="gold-control mt-1.5 min-h-[52px] w-full rounded-xl px-4 text-[19px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
-            {error && <p className="mt-1.5 text-[17px] font-semibold text-destructive">{error}</p>}
+            {error && <p className="mt-1.5 text-[17px] font-semibold text-gold">{error}</p>}
           </div>
 
           <button
             type="submit"
-            className="min-h-[54px] w-full cursor-pointer rounded-xl bg-primary px-6 py-2.5 text-[19px] font-bold text-primary-foreground hover:bg-primary/90"
+            className="gold-control-active min-h-[54px] w-full cursor-pointer rounded-xl px-6 py-2.5 text-[19px] font-bold transition-all hover:brightness-115"
           >
             {isNew ? "Add Shelf" : "Save Shelf Name"}
           </button>
         </form>
 
         {!isNew && shelf && (
-          <div className="mt-3 space-y-3 border-t border-border pt-4">
+          <div className="mt-3 space-y-3 border-t border-gold/25 pt-4">
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={shelfIndex <= 0}
                 onClick={() => onMoveShelf(shelf.id, -1)}
-                className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-3 text-[18px] font-bold hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                className="gold-control inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowUp className="h-5 w-5" />
+                <ArrowUp className="h-5 w-5 text-gold" />
                 Move Up
               </button>
               <button
                 type="button"
                 disabled={shelfIndex >= totalShelves - 1}
                 onClick={() => onMoveShelf(shelf.id, 1)}
-                className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary bg-background px-3 text-[18px] font-bold hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                className="gold-control inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowDown className="h-5 w-5" />
+                <ArrowDown className="h-5 w-5 text-gold" />
                 Move Down
               </button>
             </div>
@@ -374,7 +390,7 @@ export function EditShelfModal({
                 onDeleteShelf(shelf.id);
                 onClose();
               }}
-              className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-destructive bg-background px-4 text-[18px] font-bold text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/20 px-4 text-[18px] font-bold text-gilded-ink transition-all hover:bg-destructive hover:text-destructive-foreground"
             >
               <Trash2 className="h-5 w-5" />
               Delete Shelf (Books Stay Safe)
@@ -414,30 +430,35 @@ export function SettingsModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-lg border-2 border-wood-frame bg-card p-6">
+      <DialogContent className="gilded-dialog max-w-lg rounded-2xl p-6 text-gilded-ink">
+        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
-          <DialogTitle className="font-serif text-2xl font-bold">Bookcase Settings</DialogTitle>
-          <DialogDescription className="text-[18px] text-muted-foreground">
+          <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
+            Pams Bookshelf Settings
+          </DialogTitle>
+          <DialogDescription className="text-[18px] text-gilded-muted">
             Everything saves automatically right here on your device — no login or password needed.
           </DialogDescription>
         </DialogHeader>
+
+        <GothicFiligreeDivider />
 
         <div className="mt-3 space-y-3.5">
           <button
             type="button"
             onClick={onSaveBackup}
-            className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-5 py-3 text-[19px] font-bold text-primary-foreground hover:bg-primary/90"
+            className="gold-control-active flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-5 py-3 text-[19px] font-bold transition-all hover:brightness-115"
           >
-            <Download className="h-6 w-6 shrink-0" />
+            <Download className="h-6 w-6 shrink-0 text-gold" />
             Save Backup
           </button>
 
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-primary bg-background px-5 py-3 text-[19px] font-bold text-foreground hover:bg-secondary"
+            className="gold-control flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-5 py-3 text-[19px] font-bold transition-all hover:brightness-115"
           >
-            <Upload className="h-6 w-6 shrink-0" />
+            <Upload className="h-6 w-6 shrink-0 text-gold" />
             Restore Backup
           </button>
           <input
@@ -449,11 +470,11 @@ export function SettingsModal({
             aria-label="Choose a backup file to restore"
           />
 
-          <div className="rounded-xl border border-border bg-secondary/70 p-4 text-[17px] leading-relaxed text-foreground">
-            <p className="font-bold">Add to Your iPhone Home Screen</p>
-            <p className="mt-1 text-muted-foreground">
+          <div className="gilded-recessed-panel rounded-xl p-4 text-[17px] leading-relaxed text-gilded-ink">
+            <p className="font-gothic font-bold tracking-wide text-gold">Add to Your iPhone Home Screen</p>
+            <p className="mt-1 text-gilded-muted">
               In Safari on your iPhone, tap the Share button at the bottom and tap{" "}
-              <span className="font-semibold text-foreground">Add to Home Screen</span> so your bookcase opens just like a real app.
+              <span className="font-semibold text-gilded-ink">Add to Home Screen</span> so Pams Bookshelf opens just like a real app.
             </p>
           </div>
         </div>

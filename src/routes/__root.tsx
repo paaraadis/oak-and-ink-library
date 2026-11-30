@@ -82,14 +82,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#542e1a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "My Bookcase" },
-      { title: "My Oak Bookcase" },
+      { name: "apple-mobile-web-app-title", content: "Pams Bookshelf" },
+      { title: "Pams Bookshelf" },
       {
         name: "description",
         content:
           "A warm wooden bookcase for collecting Stephen King, Richard Bachman, Joe Hill, and Thomas Harris books.",
       },
-      { property: "og:title", content: "My Oak Bookcase" },
+      { property: "og:title", content: "Pams Bookshelf" },
       {
         property: "og:description",
         content:
@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap",
       },
       {
         rel: "stylesheet",

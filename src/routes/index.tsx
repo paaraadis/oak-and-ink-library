@@ -18,6 +18,11 @@ import {
 } from "@/components/BarcodeScannerModal";
 import { BookDetailModal } from "@/components/BookDetailModal";
 import {
+  CathedralCrest,
+  GothicBookcaseCrown,
+  GothicFiligreeDivider,
+} from "@/components/GothicOrnaments";
+import {
   AddKnickKnackModal,
   EditShelfModal,
   ManageKnickKnackModal,
@@ -49,13 +54,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "My Oak Bookcase — First Edition & Book Collector Shelf" },
+      { title: "Pams Bookshelf — First Edition & Book Collector Shelf" },
       {
         name: "description",
         content:
           "A warm wooden bookcase for organizing Stephen King, Richard Bachman, Anne Rice, Joe Hill, and Thomas Harris first editions and placeholder copies.",
       },
-      { property: "og:title", content: "My Oak Bookcase" },
+      { property: "og:title", content: "Pams Bookshelf" },
       {
         property: "og:description",
         content:
@@ -334,7 +339,7 @@ function BookcaseHome() {
     const dateStamp = new Date().toISOString().slice(0, 10);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `my-oak-bookcase-backup-${dateStamp}.json`;
+    a.download = `pams-bookshelf-backup-${dateStamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup file saved to your device.");
@@ -365,16 +370,19 @@ function BookcaseHome() {
       <div className="gilded-header-panel">
         <header className="border-b border-gold/25">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <div>
-              <h1 className="font-serif text-3xl font-bold tracking-tight text-amber-50 sm:text-4xl">
-                My Oak Bookcase
-              </h1>
-              <p className="mt-1 text-[18px] text-stone-300">
-                <span className="font-bold text-amber-200">{counts.firstEditions}</span> First Editions
-                <span className="mx-2 text-gold/60">•</span>
-                <span className="font-bold text-amber-300">{counts.placeholders}</span>{" "}
-                Placeholders to Upgrade
-              </p>
+            <div className="flex items-center gap-3.5">
+              <CathedralCrest className="h-12 w-10 sm:h-14 sm:w-11" />
+              <div>
+                <h1 className="font-gothic text-3xl font-bold tracking-wider text-gilded-ink sm:text-4xl">
+                  Pams Bookshelf
+                </h1>
+                <p className="mt-0.5 text-[18px] text-gilded-muted">
+                  <span className="font-bold text-gold">{counts.firstEditions}</span> First Editions
+                  <span className="mx-2 text-gold/60">✦</span>
+                  <span className="font-bold text-gold">{counts.placeholders}</span>{" "}
+                  Placeholders to Upgrade
+                </p>
+              </div>
             </div>
 
             <button
@@ -491,7 +499,9 @@ function BookcaseHome() {
 
           {/* Clear Sort By Buttons */}
           <div className="space-y-2">
-            <span className="block text-[18px] font-bold text-amber-100/90">Sort By:</span>
+            <span className="font-gothic block text-[17px] font-bold tracking-wider text-gold/90">
+              Sort By
+            </span>
             <div className="flex flex-wrap gap-2">
               {SORT_BUTTONS.map((btn) => {
                 const active = sortMode === btn.mode && !placeholdersOnly;
@@ -519,10 +529,10 @@ function BookcaseHome() {
       </div>
 
       <main className="mx-auto max-w-6xl px-3 pt-6 sm:px-6">
-        {/* Realistic Oak & Mahogany Bookcase Container with Vertical Side Borders */}
-        <div className="bookcase-shell overflow-hidden rounded-2xl">
-          {/* Carved Top Crown Molding */}
-          <div className="bookcase-crown h-6 w-full sm:h-8" />
+        {/* Carved Gothic Cathedral Oak Bookcase Container with Metallic Gold Trim */}
+        <div className="bookcase-shell gothic-bookcase-shell overflow-hidden rounded-2xl">
+          {/* Ornate Gothic Cathedral Arch & Rose-Window Crown Molding */}
+          <GothicBookcaseCrown />
 
           {/* Vertical Wooden Left & Right Side Borders */}
           <div className="px-3 sm:px-6">
@@ -605,8 +615,10 @@ function BookcaseHome() {
             </div>
           </div>
 
-          {/* Heavy Wooden Base Plinth */}
-          <div className="bookcase-crown h-7 w-full sm:h-9" />
+          {/* Heavy Carved Gothic Base Plinth */}
+          <div className="bookcase-crown gothic-arch-border flex h-9 w-full items-center justify-center px-6 sm:h-11">
+            <GothicFiligreeDivider className="w-full max-w-lg text-gold/70" />
+          </div>
         </div>
       </main>
 

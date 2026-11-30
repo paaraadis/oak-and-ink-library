@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { BookItem } from "@/components/BookItem";
+import { GothicBaySpandrels } from "@/components/GothicOrnaments";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function UnplacedCatalogShelves({
     <section aria-label="More Books in Catalog by Author">
       <div className="shelf-header-wood px-4 py-3.5 text-wood-text sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-[21px] font-bold tracking-wide sm:text-[23px]">
+          <h2 className="font-gothic text-[20px] font-bold tracking-wider sm:text-[22px]">
             More Books in Catalog
           </h2>
           <span className="text-[17px] opacity-90">
@@ -83,7 +84,7 @@ export function UnplacedCatalogShelves({
           <div key={bucket.key} aria-label={`${bucket.heading} unplaced books`}>
             <div className="flex items-center justify-between gap-2 bg-wood-dark/85 px-4 py-2 text-wood-text sm:px-6">
               <div className="flex items-baseline gap-2.5">
-                <h3 className="font-serif text-[19px] font-bold tracking-wide sm:text-[21px]">
+                <h3 className="font-gothic text-[18px] font-bold tracking-wider sm:text-[20px]">
                   {bucket.heading}
                 </h3>
                 <span className="text-[16px] text-wood-text/80">
@@ -98,7 +99,8 @@ export function UnplacedCatalogShelves({
               )}
             </div>
 
-            <div className="bookcase-bay px-4 pt-5 pb-0 sm:px-6">
+            <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
+              <GothicBaySpandrels />
               <div
                 className={cn(
                   "shelf-scroll-strip flex items-end overflow-x-auto pb-2.5 pt-1",

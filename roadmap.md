@@ -1,4 +1,4 @@
-# My Oak Bookcase — Current Tasks
+# Pams Bookshelf — Current Tasks
 
 - [x] Realistic oak wood grain surfaces across bookcase frame, bays, and planks
 - [x] Bigger X close button on selected book and dialogs
@@ -8,5 +8,8 @@
 - [x] Remove pre-made knick-knacks and keep upload-your-own knick-knacks only
 - [x] Add complete Anne Rice bibliography with published covers and author shelf
 - [x] Add Stephen King-related extras (Charlie the Choo-Choo, Hansel and Gretel, Creepshow, collaborations, nonfiction, etc.) with real covers
-- [ ] Run unit tests, verify build logs, and verify mobile & desktop flows in Playwright
+- [x] Rename app to Pams Bookshelf and add gothic cathedral design elements
+- [x] Style book detail pop-out & full cover lightbox with black background and metallic gold border
+- [x] Style all remaining pop-outs (barcode scanner, knick-knack adder/manager, cover edition picker, shelf editor, settings) to match black-and-gold gothic theme
+- [x] Run unit tests, verify build logs, and visually verify all pop-outs on desktop & mobile in Playwright
 - [ ] Commit all changes cleanly
