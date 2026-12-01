@@ -1,17 +1,14 @@
 // Verified Open Library cover image URLs (falls back to vintage cloth cover if unavailable)
 export const BOOK_COVER_URLS: Record<string, string> = {
+  "rb-bachman-books": "https://covers.openlibrary.org/b/isbn/0453005071-L.jpg",
   "sk-salems-lot": "https://covers.openlibrary.org/b/id/14654118-L.jpg",
   "sk-shining": "https://covers.openlibrary.org/b/id/12376585-L.jpg",
-  "rb-rage": "https://covers.openlibrary.org/b/id/8565607-L.jpg",
   "sk-night-shift": "https://covers.openlibrary.org/b/id/14651337-L.jpg",
   "sk-stand": "https://covers.openlibrary.org/b/id/9255992-L.jpg",
-  "rb-long-walk": "https://covers.openlibrary.org/b/id/14653609-L.jpg",
   "sk-dead-zone": "https://covers.openlibrary.org/b/id/14653991-L.jpg",
   "sk-firestarter": "https://covers.openlibrary.org/b/id/12015446-L.jpg",
-  "rb-roadwork": "https://covers.openlibrary.org/b/id/8565607-L.jpg",
   "sk-danse-macabre": "https://covers.openlibrary.org/b/id/8443662-L.jpg",
   "sk-cujo": "https://covers.openlibrary.org/b/id/8570003-L.jpg",
-  "rb-running-man": "https://covers.openlibrary.org/b/id/14651762-L.jpg",
   "sk-dt-1": "https://covers.openlibrary.org/b/id/8396638-L.jpg",
   "sk-different-seasons": "https://covers.openlibrary.org/b/id/14655761-L.jpg",
   "sk-christine": "https://covers.openlibrary.org/b/id/14655985-L.jpg",

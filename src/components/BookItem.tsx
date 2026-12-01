@@ -18,7 +18,7 @@ export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtw
   useEffect(() => {
     const el = imgRef.current;
     if (coverUrl && el && el.complete) {
-      if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+      if (el.naturalWidth > 0 && el.naturalHeight > 40) {
         setImgReady(true);
         setImgFailed(false);
         return;
@@ -90,7 +90,7 @@ export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtw
           loading={size === "shelf" ? "lazy" : "eager"}
           onLoad={(e) => {
             const el = e.currentTarget;
-            if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+            if (el.naturalWidth > 0 && el.naturalHeight > 40) {
               setImgReady(true);
             } else {
               setImgFailed(true);
@@ -159,7 +159,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const isNotOwned = record.status === "not-owned";
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
-  const coverUrl = record.customCoverUrl ?? BOOK_COVER_URLS[book.id];
+  const coverUrl = record.customSpineUrl;
   const spineImgRef = useRef<HTMLImageElement>(null);
   const [spineImgReady, setSpineImgReady] = useState(false);
   const [spineImgFailed, setSpineImgFailed] = useState(false);
@@ -167,7 +167,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   useEffect(() => {
     const el = spineImgRef.current;
     if (coverUrl && el && el.complete) {
-      if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+      if (el.naturalWidth > 0 && el.naturalHeight > 40) {
         setSpineImgReady(true);
         setSpineImgFailed(false);
         return;
@@ -199,7 +199,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
           isFirst ? "First Edition" : isPlaceholder ? "Placeholder Copy" : "Not Owned"
         }`}
       >
-        {/* Real book cover artwork mapped onto the spine surface */}
+        {/* Dedicated spine photo; never crop a front jacket into a pretend spine. */}
         {coverUrl && !spineImgFailed && (
           <img
             ref={spineImgRef}
@@ -209,7 +209,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
             decoding="async"
             onLoad={(e) => {
               const el = e.currentTarget;
-              if (el.naturalWidth > 40 && el.naturalHeight > 40) {
+              if (el.naturalWidth > 0 && el.naturalHeight > 40) {
                 setSpineImgReady(true);
               } else {
                 setSpineImgFailed(true);
@@ -217,16 +217,16 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
             }}
             onError={() => setSpineImgFailed(true)}
             className={cn(
-              "pointer-events-none absolute inset-0 z-[1] h-full w-full scale-110 object-cover object-center brightness-[0.86] contrast-[1.08] transition-opacity duration-200",
+              "pointer-events-none absolute inset-0 z-[1] h-full w-full object-fill transition-opacity duration-200",
               spineImgReady ? "opacity-100" : "opacity-0",
             )}
           />
         )}
 
-        {/* Subtle readability tint + realistic 3D cylindrical spine lighting */}
-        <div className="spine-artwork-scrim pointer-events-none absolute inset-0 z-[2]" />
+        {/* Lighting stays subtle over a verified spine photo. */}
         <div className="book-spine-texture pointer-events-none absolute inset-0 z-[3]" />
 
+        {!spineImgReady && (<>
         {isFirst ? (
           <span
             className="gold-ribbon-badge relative z-[4] w-full rounded-[2px] py-0.5 text-[11px] font-bold tracking-wider uppercase"
@@ -255,6 +255,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
             <span className="text-[10px] opacity-90">{book.year}</span>
           </div>
         )}
+        </>)}
       </button>
     );
   }

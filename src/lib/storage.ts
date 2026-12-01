@@ -13,6 +13,9 @@ import type {
 
 export const STORAGE_KEY = "my-oak-bookcase:v1";
 
+const BACHMAN_LEGACY_IDS = new Set(["rb-rage", "rb-long-walk", "rb-roadwork", "rb-running-man"]);
+const canonicalBookId = (id: string) => BACHMAN_LEGACY_IDS.has(id) ? "rb-bachman-books" : id;
+
 const VALID_STATUSES: EditionStatus[] = ["first-edition", "placeholder", "not-owned"];
 
 export function createInitialBookcaseState(): BookcaseState {
@@ -38,7 +41,7 @@ export function createInitialBookcaseState(): BookcaseState {
           { id: "bi-5", type: "book", bookId: "sk-it" },
           { id: "bi-6", type: "book", bookId: "sk-pet-sematary" },
           { id: "bi-7", type: "book", bookId: "sk-misery" },
-          { id: "bi-8", type: "book", bookId: "rb-long-walk" },
+          { id: "bi-8", type: "book", bookId: "rb-bachman-books" },
         ],
       },
       {
@@ -61,7 +64,7 @@ export function createInitialBookcaseState(): BookcaseState {
       "sk-it": { status: "first-edition", notes: "1986 Viking 1st edition, grey boards with black cloth spine." },
       "sk-pet-sematary": { status: "first-edition", notes: "1983 Doubleday 1st edition in Mylar sleeve." },
       "sk-misery": { status: "first-edition", notes: "1987 Viking first printing." },
-      "rb-long-walk": { status: "placeholder", notes: "Looking for an original 1979 Signet paperback printing." },
+      "rb-bachman-books": { status: "placeholder", notes: "Contains Rage, The Long Walk, Roadwork, and The Running Man." },
       "th-red-dragon": { status: "placeholder", notes: "Later hardcover reprint — watching estate sales for 1981 Putnam 1st." },
       "th-silence-lambs": { status: "first-edition", notes: "1988 St. Martin's Press first edition, full number line." },
       "jh-heart-shaped-box": { status: "first-edition", notes: "2007 William Morrow 1st printing." },
@@ -158,6 +161,7 @@ export function parseBackupJson(raw: string): BookcaseState | null {
       return null;
     }
     const shelves: BookcaseShelf[] = [];
+    let bachmanPlaced = false;
     for (const rawShelf of obj["shelves"]) {
       if (!rawShelf || typeof rawShelf !== "object") continue;
       const s = rawShelf as Record<string, unknown>;
@@ -169,8 +173,13 @@ export function parseBackupJson(raw: string): BookcaseState | null {
         if (!rawItem || typeof rawItem !== "object") continue;
         const it = rawItem as Record<string, unknown>;
         if (typeof it["id"] !== "string") continue;
-        if (it["type"] === "book" && typeof it["bookId"] === "string" && BOOK_BY_ID[it["bookId"]]) {
-          items.push({ id: it["id"], type: "book", bookId: it["bookId"] });
+        if (it["type"] === "book" && typeof it["bookId"] === "string" && BOOK_BY_ID[canonicalBookId(it["bookId"])]) {
+          const bookId = canonicalBookId(it["bookId"]);
+          if (bookId === "rb-bachman-books") {
+            if (bachmanPlaced) continue;
+            bachmanPlaced = true;
+          }
+          items.push({ id: it["id"], type: "book", bookId });
         } else if (
           it["type"] === "knick-knack" &&
           it["kind"] === "custom" &&
@@ -195,7 +204,7 @@ export function parseBackupJson(raw: string): BookcaseState | null {
     const rawRecords = obj["records"] as Record<string, unknown>;
     const records: Record<string, BookUserRecord> = {};
     for (const [bookId, val] of Object.entries(rawRecords)) {
-      if (!BOOK_BY_ID[bookId] || !val || typeof val !== "object") continue;
+      if (!BOOK_BY_ID[canonicalBookId(bookId)] || !val || typeof val !== "object") continue;
       const rec = val as Record<string, unknown>;
       const status = VALID_STATUSES.includes(rec["status"] as EditionStatus)
         ? (rec["status"] as EditionStatus)
@@ -212,7 +221,24 @@ export function parseBackupJson(raw: string): BookcaseState | null {
       if (typeof rec["coverEditionLabel"] === "string" && rec["coverEditionLabel"].trim()) {
         entry.coverEditionLabel = rec["coverEditionLabel"].trim();
       }
-      records[bookId] = entry;
+      if (typeof rec["customSpineUrl"] === "string" &&
+          (rec["customSpineUrl"].startsWith("https://") || rec["customSpineUrl"].startsWith("data:image/"))) {
+        entry.customSpineUrl = rec["customSpineUrl"];
+      }
+      const targetId = canonicalBookId(bookId);
+      const previous = records[targetId];
+      if (BACHMAN_LEGACY_IDS.has(bookId)) {
+        const title = { "rb-rage": "Rage", "rb-long-walk": "The Long Walk", "rb-roadwork": "Roadwork", "rb-running-man": "The Running Man" }[bookId];
+        // A standalone jacket is not the omnibus jacket; retain its source in notes instead.
+        const legacyNote = [entry.notes, entry.customCoverUrl ? `Previous cover: ${entry.customCoverUrl}` : "", entry.coverEditionLabel ?? ""].filter(Boolean).join("\n");
+        records[targetId] = {
+          ...(previous ?? { status: entry.status, notes: "" }),
+          status: previous?.status === "first-edition" || entry.status === "first-edition" ? "first-edition" : previous?.status === "placeholder" || entry.status === "placeholder" ? "placeholder" : "not-owned",
+          notes: [previous?.notes, legacyNote ? `${title}: ${legacyNote}` : ""].filter(Boolean).join("\n"),
+        };
+      } else {
+        records[targetId] = { ...entry, notes: [previous?.notes, entry.notes].filter(Boolean).join("\n") };
+      }
     }
     const isLegacyV1 = obj["version"] === 1;
     const viewMode = isLegacyV1

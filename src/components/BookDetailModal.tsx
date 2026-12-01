@@ -30,6 +30,7 @@ interface BookDetailModalProps {
   onUpdateStatus: (bookId: string, status: EditionStatus) => void;
   onUpdateNotes: (bookId: string, notes: string) => void;
   onUpdateCover: (bookId: string, coverUrl: string | null, editionLabel?: string) => void;
+  onUpdateSpine: (bookId: string, spineUrl: string | null) => void;
   onApplyBarcodeEdition: (payload: ApplyBarcodeEditionPayload) => void;
   onAssignShelf: (bookId: string, shelfId: string | null) => void;
   onMoveBook: (shelfId: string, itemId: string, direction: -1 | 1) => void;
@@ -44,6 +45,7 @@ export function BookDetailModal({
   onUpdateStatus,
   onUpdateNotes,
   onUpdateCover,
+  onUpdateSpine,
   onApplyBarcodeEdition,
   onAssignShelf,
   onMoveBook,
@@ -299,6 +301,7 @@ export function BookDetailModal({
         record={record}
         onClose={() => setCoverPickerOpen(false)}
         onSelectCover={onUpdateCover}
+        onSelectSpine={onUpdateSpine}
       />
 
       <BarcodeScannerModal

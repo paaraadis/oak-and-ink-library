@@ -33,3 +33,7 @@ use the editor.
 
 - **Local-only bookcase state:** Keep all shelves, edition statuses, notes, and knick-knacks in browser `localStorage` via `src/lib/storage.ts` (hydrating inside `useEffect`) with JSON backup/restore — no backend accounts or login flow.
 - **Installable PWA:** Maintain manifest-only iPhone home-screen support (`public/manifest.webmanifest`, icons in `public/`, and Apple meta links in `src/routes/__root.tsx`) without adding a service worker.
+
+- Store spine photos separately from front jackets and preserve them through edition changes and backups; front-cover crops are not accurate spine artwork.
+- Resolve legacy Bachman story IDs to one omnibus during restore, merging notes and deduplicating placements so existing local collections survive catalog changes.
+- Retain distinct edition records even when they share artwork, and paginate edition lookup so paperback formats are not dropped.

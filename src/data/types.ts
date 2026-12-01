@@ -33,6 +33,7 @@ export interface BookUserRecord {
   status: EditionStatus;
   notes: string;
   customCoverUrl?: string;
+  customSpineUrl?: string;
   coverEditionLabel?: string;
 }
 

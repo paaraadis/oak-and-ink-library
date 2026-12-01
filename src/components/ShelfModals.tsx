@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUp,
   Download,
+  Share2,
   ImagePlus,
   Loader2,
   Trash2,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   KnickKnackImage,
@@ -406,11 +408,13 @@ export function SettingsModal({
   open,
   onClose,
   onSaveBackup,
+  onShareBackup,
   onRestoreBackup,
 }: {
   open: boolean;
   onClose: () => void;
   onSaveBackup: () => void;
+  onShareBackup: () => void;
   onRestoreBackup: (fileText: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -437,13 +441,17 @@ export function SettingsModal({
             Pams Bookshelf Settings
           </DialogTitle>
           <DialogDescription className="text-[18px] text-gilded-muted">
-            Everything saves automatically right here on your device — no login or password needed.
+            Saved in this browser only. Your phone, computer, and preview each have a separate bookshelf.
           </DialogDescription>
         </DialogHeader>
 
         <GothicFiligreeDivider />
 
         <div className="mt-3 space-y-3.5">
+          <p className="text-[17px] text-gilded-muted">To transfer your phone changes, save a backup on your phone, send that file to this device, and restore it here. Restoring replaces this browser’s bookshelf; save a backup here first.</p>
+          <Button variant="ghost" onClick={onShareBackup} className="gold-control-active h-auto min-h-[60px] w-full whitespace-normal px-5 py-3 text-[19px] font-bold">
+            <Share2 /> Share Backup
+          </Button>
           <button
             type="button"
             onClick={onSaveBackup}

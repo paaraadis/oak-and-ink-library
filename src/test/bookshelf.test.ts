@@ -26,10 +26,7 @@ describe("Oak Bookcase catalog and collector logic", () => {
     );
     expect(bachmanTitles).toEqual(
       expect.arrayContaining([
-        "Rage",
-        "The Long Walk",
-        "Roadwork",
-        "The Running Man",
+        "The Bachman Books",
         "Thinner",
         "The Regulators",
         "Blaze",
@@ -89,7 +86,7 @@ describe("Oak Bookcase catalog and collector logic", () => {
     expect(state.records[byStatus[0]?.id ?? ""]?.status).toBe("first-edition");
 
     const bachmanSearch = getFilteredAndSortedBooks(state, "Bachman", false, "year-asc");
-    expect(bachmanSearch.length).toBe(7);
+    expect(bachmanSearch.length).toBe(4);
   });
 
   it("assigns books across shelves, moves items left/right, and validates JSON backup round-trip", () => {
@@ -99,9 +96,10 @@ describe("Oak Bookcase catalog and collector logic", () => {
     const added = topShelf?.items.find((i) => i.type === "book" && i.bookId === "jh-horns");
     expect(added).toBeDefined();
 
-    const shifted = moveShelfItem(movedShelf, "shelf-top", added!.id, -1);
+    if (!added) throw new Error("Added shelf book missing");
+    const shifted = moveShelfItem(movedShelf, "shelf-top", added.id, -1);
     const updatedTop = shifted.shelves.find((s) => s.id === "shelf-top");
-    expect(updatedTop?.items[updatedTop.items.length - 2]?.id).toBe(added!.id);
+    expect(updatedTop?.items[updatedTop.items.length - 2]?.id).toBe(added.id);
 
     const restored = parseBackupJson(JSON.stringify(shifted));
     expect(restored).not.toBeNull();
@@ -121,10 +119,12 @@ describe("Oak Bookcase catalog and collector logic", () => {
       notes: "1977 Doubleday",
       customCoverUrl: "data:image/jpeg;base64,abc123",
       coverEditionLabel: "My Uploaded Photo",
+      customSpineUrl: "data:image/jpeg;base64,spine123",
     };
     const restored = parseBackupJson(JSON.stringify(state));
     expect(restored?.records["sk-shining"]?.customCoverUrl).toBe("data:image/jpeg;base64,abc123");
     expect(restored?.records["sk-shining"]?.coverEditionLabel).toBe("My Uploaded Photo");
+    expect(restored?.records["sk-shining"]?.customSpineUrl).toBe("data:image/jpeg;base64,spine123");
   });
 
   it("separates unplaced books cleanly by author including Anne Rice and Stephen King extras", () => {
@@ -138,7 +138,7 @@ describe("Oak Bookcase catalog and collector logic", () => {
       "Thomas Harris",
     ]);
     expect(buckets[1]?.books.length).toBe(STEPHEN_KING_RELATED_BOOKS.length);
-    expect(buckets[2]?.books.length).toBe(7);
+    expect(buckets[2]?.books.length).toBe(4);
     expect(buckets[3]?.books.length).toBe(ANNE_RICE_BOOKS.length);
     expect(buckets[4]?.books.length).toBe(JOE_HILL_BOOKS.length);
     expect(buckets[5]?.books.length).toBe(THOMAS_HARRIS_BOOKS.length);
@@ -197,5 +197,30 @@ describe("Oak Bookcase catalog and collector logic", () => {
         (i) => i.type === "knick-knack" && i.kind === "custom" && i.customLabel === "Carrie Funko",
       ),
     ).toBe(true);
+  });
+});
+
+describe("Bachman omnibus migration", () => {
+  it("has one collection containing all four stories, not four separate catalog books", () => {
+    expect(ALL_BOOKS.find((b) => b.id === "rb-bachman-books")?.series).toBe("Rage • The Long Walk • Roadwork • The Running Man");
+    expect(ALL_BOOKS.filter((b) => ["rb-rage", "rb-long-walk", "rb-roadwork", "rb-running-man"].includes(b.id))).toHaveLength(0);
+    expect(matchCatalogBook("The Long Walk", "Richard Bachman")?.id).toBe("rb-bachman-books");
+  });
+
+  it("preserves saved notes and statuses while deduplicating legacy placements across shelves", () => {
+    const restored = parseBackupJson(JSON.stringify({
+      version: 2, viewMode: "spine",
+      shelves: [
+        { id: "a", name: "A", items: [{ id: "1", type: "book", bookId: "rb-rage" }] },
+        { id: "b", name: "B", items: [{ id: "2", type: "book", bookId: "rb-long-walk" }] },
+      ],
+      records: {
+        "rb-rage": { status: "placeholder", notes: "Red jacket" },
+        "rb-long-walk": { status: "first-edition", notes: "Signed copy" },
+      },
+    }));
+    expect(restored?.shelves.flatMap((s) => s.items)).toEqual([{ id: "1", type: "book", bookId: "rb-bachman-books" }]);
+    expect(restored?.records["rb-bachman-books"]?.notes).toBe("Rage: Red jacket\nThe Long Walk: Signed copy");
+    expect(restored?.records["rb-bachman-books"]?.status).toBe("first-edition");
   });
 });

@@ -84,6 +84,9 @@ export function matchCatalogBook(
   const cleanTitle = normalizeTitleText(title);
   if (!cleanTitle) return null;
   const cleanAuthor = author.toLowerCase();
+  if (["rage", "long walk", "roadwork", "running man"].includes(cleanTitle) && /king|bachman/.test(cleanAuthor)) {
+    return ALL_BOOKS.find((book) => book.id === "rb-bachman-books") ?? null;
+  }
 
   let best: BookCatalogEntry | null = null;
   let bestScore = 0;

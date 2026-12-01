@@ -184,7 +184,7 @@ function BookcaseHome() {
   const handleUpdateCover = (bookId: string, coverUrl: string | null, editionLabel?: string) => {
     updateState((prev) => {
       const existing = getBookRecord(prev, bookId);
-      const nextRecord = { status: existing.status, notes: existing.notes };
+      const { customCoverUrl: _cover, coverEditionLabel: _label, ...nextRecord } = existing;
       const updated = coverUrl
         ? {
             ...nextRecord,
@@ -199,6 +199,13 @@ function BookcaseHome() {
           [bookId]: updated,
         },
       };
+    });
+  };
+
+  const handleUpdateSpine = (bookId: string, spineUrl: string | null) => {
+    updateState((prev) => {
+      const { customSpineUrl: _spine, ...record } = getBookRecord(prev, bookId);
+      return { ...prev, records: { ...prev.records, [bookId]: { ...record, ...(spineUrl ? { customSpineUrl: spineUrl } : {}) } } };
     });
   };
 
@@ -262,6 +269,7 @@ function BookcaseHome() {
             : payload.noteLine
           : existing.notes;
       const nextRecord = {
+        ...existing,
         status: payload.status,
         notes: nextNotes,
         ...(payload.coverUrl
@@ -343,6 +351,22 @@ function BookcaseHome() {
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup file saved to your device.");
+  };
+
+  const handleShareBackup = async () => {
+    const file = new File([JSON.stringify(state, null, 2)], `pams-bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "Pams Bookshelf Backup" });
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          toast.error("Sharing is unavailable here. Save the backup file and send it instead.");
+        }
+      }
+    } else {
+      handleSaveBackup();
+      toast.info("Send the saved backup by email or your cloud drive, then restore it on your other device.");
+    }
   };
 
   const handleRestoreBackup = (fileText: string) => {
@@ -632,6 +656,7 @@ function BookcaseHome() {
         onUpdateStatus={handleUpdateStatus}
         onUpdateNotes={handleUpdateNotes}
         onUpdateCover={handleUpdateCover}
+        onUpdateSpine={handleUpdateSpine}
         onApplyBarcodeEdition={handleApplyBarcodeEdition}
         onAssignShelf={handleAssignShelf}
         onMoveBook={handleMoveItem}
@@ -684,6 +709,7 @@ function BookcaseHome() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onSaveBackup={handleSaveBackup}
+        onShareBackup={handleShareBackup}
         onRestoreBackup={handleRestoreBackup}
       />
     </div>

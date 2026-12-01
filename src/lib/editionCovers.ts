@@ -1,6 +1,7 @@
 import type { BookCatalogEntry } from "@/data/types";
 
 export interface BookEditionOption {
+  id: string;
   coverId: number;
   coverUrl: string;
   thumbUrl: string;
@@ -37,6 +38,13 @@ function isEnglishOrUnspecified(languages: unknown): boolean {
   );
 }
 
+export function normalizeEditionFormat(format?: string): string {
+  const raw = format?.trim() ?? "";
+  if (/paperback|softcover|softback|mass.?market|perfect|\bpb\b/i.test(raw)) return "Paperback";
+  if (/hardcover|hardback|\bhb\b|library binding/i.test(raw)) return "Hardcover";
+  return raw || "Format not listed";
+}
+
 export async function fetchBookEditions(book: BookCatalogEntry): Promise<BookEditionOption[]> {
   const searchAuthor = book.penName ?? book.author;
   const searchParams = new URLSearchParams({
@@ -53,43 +61,41 @@ export async function fetchBookEditions(book: BookCatalogEntry): Promise<BookEdi
   const workKey = searchJson.docs?.find((d) => typeof d.key === "string")?.key;
   if (!workKey) return [];
 
-  const edRes = await fetch(`https://openlibrary.org${workKey}/editions.json?limit=60`);
-  if (!edRes.ok) throw new Error("Could not load edition covers right now.");
-  const edJson = (await edRes.json()) as {
-    entries?: Array<{
-      covers?: number[];
-      publish_date?: string;
-      publishers?: string[];
-      physical_format?: string;
-      edition_name?: string;
-      languages?: unknown;
-    }>;
+  type EditionEntry = {
+    key?: string; covers?: number[]; isbn_13?: string[]; isbn_10?: string[];
+    publish_date?: string; publishers?: string[]; physical_format?: string;
+    edition_name?: string; languages?: unknown;
   };
+  const entries: EditionEntry[] = [];
+  for (let offset = 0; offset < 2000; offset += 100) {
+    const edRes = await fetch(`https://openlibrary.org${workKey}/editions.json?limit=100&offset=${offset}`);
+    if (!edRes.ok) throw new Error("Could not load edition covers right now.");
+    const page = (await edRes.json()) as { entries?: EditionEntry[]; size?: number };
+    const batch = page.entries ?? [];
+    entries.push(...batch);
+    if (batch.length < 100 || (page.size !== undefined && entries.length >= page.size)) break;
+  }
 
-  const seenCoverIds = new Set<number>();
+  const seenEditions = new Set<string>();
   const options: BookEditionOption[] = [];
-
-  for (const entry of edJson.entries ?? []) {
+  for (const entry of entries) {
     if (!isEnglishOrUnspecified(entry.languages)) continue;
-    const coverId = entry.covers?.find((c) => typeof c === "number" && c > 0);
-    if (!coverId || seenCoverIds.has(coverId)) continue;
-    seenCoverIds.add(coverId);
-
+    const coverId = entry.covers?.find((c) => typeof c === "number" && c > 0) ?? 0;
+    const isbn = entry.isbn_13?.[0] ?? entry.isbn_10?.[0];
     const year = extractYear(entry.publish_date);
-    const publisher = entry.publishers?.[0]?.trim() || "Published Edition";
-    const format = entry.physical_format?.trim() || "";
+    const publisher = entry.publishers?.[0]?.trim() || "Publisher not listed";
+    const format = normalizeEditionFormat(entry.physical_format);
     const editionTag = classifyEditionTag(year, book.year, entry.edition_name);
-    const parts = [year ? String(year) : null, publisher, format || null].filter(Boolean);
-
+    const id = entry.key ?? [isbn, coverId, year, publisher, format, entry.edition_name].join("|");
+    if (seenEditions.has(id)) continue;
+    seenEditions.add(id);
+    const coverPath = coverId ? `id/${coverId}` : isbn ? `isbn/${isbn}` : "";
+    const parts = [year ? String(year) : null, publisher, format].filter(Boolean);
     options.push({
-      coverId,
-      coverUrl: `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`,
-      thumbUrl: `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`,
-      year,
-      publisher,
-      format,
-      editionTag,
-      label: parts.join(" • ") || editionTag,
+      id, coverId,
+      coverUrl: coverPath ? `https://covers.openlibrary.org/b/${coverPath}-L.jpg?default=false` : "",
+      thumbUrl: coverPath ? `https://covers.openlibrary.org/b/${coverPath}-M.jpg?default=false` : "",
+      year, publisher, format, editionTag, label: parts.join(" • "),
     });
   }
 
@@ -100,7 +106,7 @@ export async function fetchBookEditions(book: BookCatalogEntry): Promise<BookEdi
     return 0;
   });
 
-  return options.slice(0, 24);
+  return options;
 }
 
 export function compressUploadedCover(file: File): Promise<string> {

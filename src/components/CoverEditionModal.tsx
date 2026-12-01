@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord } from "@/data/types";
 import {
@@ -16,10 +17,11 @@ interface CoverEditionModalProps {
   book: BookCatalogEntry;
   record: BookUserRecord;
   onClose: () => void;
+  onSelectSpine: (bookId: string, spineUrl: string | null) => void;
   onSelectCover: (bookId: string, coverUrl: string | null, editionLabel?: string) => void;
 }
 
-type EditionFilter = "all" | "early" | "reissue";
+type EditionFilter = "all" | "early" | "reissue" | "paperback" | "hardcover";
 
 export function CoverEditionModal({
   open,
@@ -27,17 +29,21 @@ export function CoverEditionModal({
   record,
   onClose,
   onSelectCover,
+  onSelectSpine,
 }: CoverEditionModalProps) {
   const [editions, setEditions] = useState<BookEditionOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<EditionFilter>("all");
   const [uploading, setUploading] = useState(false);
+  const spineInputRef = useRef<HTMLInputElement>(null);
+  const [savingSpine, setSavingSpine] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setEditions([]);
     setLoading(true);
     setError("");
     setFilter("all");
@@ -69,7 +75,7 @@ export function CoverEditionModal({
     try {
       const compressed = await compressUploadedCover(file);
       onSelectCover(book.id, compressed, "My Uploaded Photo");
-      toast.success("Your photo is now saved on this book's cover and spine.");
+      toast.success("Your front cover photo is saved.");
       onClose();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not read that photo.";
@@ -79,7 +85,23 @@ export function CoverEditionModal({
     }
   };
 
+  const handleSpinePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setSavingSpine(true);
+    try {
+      const photo = await compressUploadedCover(file);
+      onSelectSpine(book.id, photo);
+      toast.success("Your actual spine photo is saved.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open that spine photo.");
+    } finally { setSavingSpine(false); }
+  };
+
   const visibleEditions = editions.filter((ed) => {
+    if (filter === "paperback") return ed.format === "Paperback";
+    if (filter === "hardcover") return ed.format === "Hardcover";
     if (filter === "early") return ed.year !== null && ed.year <= book.year + 5;
     if (filter === "reissue") return ed.year === null || ed.year > book.year + 5;
     return true;
@@ -102,7 +124,7 @@ export function CoverEditionModal({
 
         {/* Upload Your Own Photo + Reset */}
         <div className="mt-2 flex flex-wrap gap-3">
-          <button
+          <Button variant="ghost"
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
@@ -110,7 +132,7 @@ export function CoverEditionModal({
           >
             <Camera className="h-6 w-6 shrink-0 text-gold" />
             {uploading ? "Saving Photo..." : "Upload Your Own Photo"}
-          </button>
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -121,7 +143,7 @@ export function CoverEditionModal({
           />
 
           {record.customCoverUrl && (
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => {
                 onSelectCover(book.id, null);
@@ -132,8 +154,22 @@ export function CoverEditionModal({
             >
               <RotateCcw className="h-5 w-5 shrink-0 text-gold" />
               Use Default Cover
-            </button>
+            </Button>
           )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Button variant="ghost" disabled={savingSpine} onClick={() => spineInputRef.current?.click()}
+            className="gold-control h-auto min-h-[54px] whitespace-normal px-4 py-2 text-[18px] font-bold">
+            <Camera /> {savingSpine ? "Saving Spine…" : "Upload Actual Spine Photo"}
+          </Button>
+          {record.customSpineUrl && <>
+            <img src={record.customSpineUrl} alt={`${book.title} spine photo`} className="h-24 w-6 object-fill" />
+            <Button variant="ghost" onClick={() => onSelectSpine(book.id, null)} className="gold-control h-auto min-h-[48px] whitespace-normal text-[18px]">
+              <RotateCcw /> Reset Spine
+            </Button>
+          </>}
+          <input ref={spineInputRef} type="file" accept="image/*" className="hidden" onChange={handleSpinePick} aria-label={`Upload spine photo for ${book.title}`} />
         </div>
 
         {/* Edition Era Filter */}
@@ -141,23 +177,25 @@ export function CoverEditionModal({
           <div className="mt-3 flex flex-wrap gap-2">
             {(
               [
+                { id: "paperback", label: `Paperbacks (${editions.filter((ed) => ed.format === "Paperback").length})` },
+                { id: "hardcover", label: `Hardcovers (${editions.filter((ed) => ed.format === "Hardcover").length})` },
                 { id: "all", label: `All Editions (${editions.length})` },
                 { id: "early", label: "1st Edition & Early Printings" },
                 { id: "reissue", label: "Republications & Reissues" },
               ] as const
             ).map((tab) => (
-              <button
+              <Button variant="ghost"
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
                 aria-pressed={filter === tab.id}
                 className={cn(
-                  "min-h-[46px] cursor-pointer rounded-xl px-4 py-1.5 text-[18px] font-bold transition-all hover:brightness-115",
+                  "h-auto whitespace-normal min-h-[46px] cursor-pointer rounded-xl px-4 py-1.5 text-[18px] font-bold transition-all hover:brightness-115",
                   filter === tab.id ? "gold-control-active" : "gold-control",
                 )}
               >
                 {tab.label}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -180,29 +218,30 @@ export function CoverEditionModal({
           ) : (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               {visibleEditions.map((ed) => {
-                const selected = record.customCoverUrl === ed.coverUrl;
+                const selected = Boolean(ed.coverUrl) && record.customCoverUrl === ed.coverUrl;
                 const isFirstEra = ed.editionTag.toLowerCase().includes("1st");
                 return (
-                  <button
-                    key={ed.coverId}
+                  <Button variant="ghost"
+                    key={ed.id}
                     type="button"
                     onClick={() => {
-                      onSelectCover(book.id, ed.coverUrl, `${ed.editionTag} (${ed.label})`);
-                      toast.success(`Cover updated to ${ed.label}.`);
+                      onSelectCover(book.id, ed.coverUrl || null, `${ed.editionTag} (${ed.label})`);
+                      toast.success(ed.coverUrl ? `Cover updated to ${ed.label}.` : "No cover is available for this edition; default cover retained.");
                       onClose();
                     }}
                     className={cn(
-                      "group flex cursor-pointer flex-col overflow-hidden rounded-xl p-2.5 text-left transition-all hover:brightness-115",
+                      "group h-auto whitespace-normal flex cursor-pointer flex-col overflow-hidden rounded-xl p-2.5 text-left transition-all hover:brightness-115",
                       selected ? "gold-control-active" : "gold-control",
                     )}
                   >
                     <div className="relative mx-auto aspect-[2/3] w-full max-w-[150px] overflow-hidden rounded-md bg-wood-back shadow-sm">
-                      <img
+                      {ed.thumbUrl ? <img
                         src={ed.thumbUrl}
                         alt={`${book.title} — ${ed.label}`}
                         loading="lazy"
                         className="h-full w-full object-cover"
-                      />
+                        onError={(e) => { e.currentTarget.style.display = "none"; }}
+                      /> : <span className="flex h-full items-center justify-center p-3 text-center font-serif text-gilded-muted">{book.title}</span>}
                       {selected && (
                         <span className="gold-ribbon-badge absolute top-1.5 right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full">
                           <Check className="h-5 w-5" />
@@ -225,7 +264,7 @@ export function CoverEditionModal({
                         {ed.label}
                       </p>
                     </div>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
