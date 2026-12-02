@@ -21,6 +21,8 @@ import {
 } from "@/components/KnickKnackArt";
 import type { BookcaseShelf, CustomTrinket } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { DeviceSyncControls } from '@/components/DeviceSyncControls';
+import type { useBookcaseSync } from '@/hooks/use-bookcase-sync';
 
 export function AddKnickKnackModal({
   open,
@@ -406,12 +408,14 @@ export function EditShelfModal({
 
 export function SettingsModal({
   open,
+  sync,
   onClose,
   onSaveBackup,
   onShareBackup,
   onRestoreBackup,
 }: {
   open: boolean;
+  sync: ReturnType<typeof useBookcaseSync>;
   onClose: () => void;
   onSaveBackup: () => void;
   onShareBackup: () => void;
@@ -434,20 +438,21 @@ export function SettingsModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="gilded-dialog max-w-lg rounded-2xl p-6 text-gilded-ink">
+      <DialogContent className="gilded-dialog max-h-[90dvh] max-w-lg overflow-y-auto rounded-2xl p-4 text-gilded-ink sm:p-6">
         <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             Pams Bookshelf Settings
           </DialogTitle>
           <DialogDescription className="text-[18px] text-gilded-muted">
-            Saved in this browser only. Your phone, computer, and preview each have a separate bookshelf.
+            {sync.linked ? 'Your bookshelf is saved here and shared with your linked devices.' : 'Saved on this device. Link your devices below for automatic updates without signing in.'}
           </DialogDescription>
         </DialogHeader>
 
         <GothicFiligreeDivider />
 
         <div className="mt-3 space-y-3.5">
+          <DeviceSyncControls sync={sync} />
           <p className="text-[17px] text-gilded-muted">To transfer your phone changes, save a backup on your phone, send that file to this device, and restore it here. Restoring replaces this browser’s bookshelf; save a backup here first.</p>
           <Button variant="ghost" onClick={onShareBackup} className="gold-control-active h-auto min-h-[60px] w-full whitespace-normal px-5 py-3 text-[19px] font-bold">
             <Share2 /> Share Backup

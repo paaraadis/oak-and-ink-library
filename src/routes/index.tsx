@@ -50,6 +50,8 @@ import {
   saveBookcaseState,
 } from "@/lib/storage";
 import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
+import { useBookcaseSync } from '@/hooks/use-bookcase-sync';
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -111,6 +113,9 @@ function BookcaseHome() {
     setState(loadBookcaseState());
     hydratedRef.current = true;
   }, []);
+
+  const sync = useBookcaseSync(state, setState);
+  useEffect(() => { if (sync.incomingLink) setSettingsOpen(true); }, [sync.incomingLink]);
 
   const updateState = (updater: (prev: BookcaseState) => BookcaseState) => {
     setState((prev) => {
@@ -393,37 +398,38 @@ function BookcaseHome() {
       {/* Dark Header & Controls Panel with Metallic Gold Borders */}
       <div className="gilded-header-panel">
         <header className="border-b border-gold/25">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-3.5">
-              <CathedralCrest className="h-12 w-10 sm:h-14 sm:w-11" />
-              <div>
-                <h1 className="font-gothic text-3xl font-bold tracking-wider text-gilded-ink sm:text-4xl">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:flex sm:flex-wrap sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+              <CathedralCrest className="h-9 w-7 shrink-0 sm:h-14 sm:w-11" />
+              <div className="min-w-0">
+                <h1 className="font-gothic text-xl font-bold text-gilded-ink sm:text-4xl">
                   Pams Bookshelf
                 </h1>
-                <p className="mt-0.5 text-[18px] text-gilded-muted">
+                <p className="mt-0.5 text-sm text-gilded-muted sm:text-[18px]">
                   <span className="font-bold text-gold">{counts.firstEditions}</span> First Editions
                   <span className="mx-2 text-gold/60">✦</span>
                   <span className="font-bold text-gold">{counts.placeholders}</span>{" "}
-                  Placeholders to Upgrade
+                  <span className="sm:hidden">Placeholders</span><span className="hidden sm:inline">Placeholders to Upgrade</span>
                 </p>
               </div>
             </div>
 
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="gold-control inline-flex min-h-[52px] cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-[19px] font-bold transition-all hover:brightness-110"
+              aria-label="Settings"
+              className="gold-control h-11 w-11 shrink-0 rounded-lg p-2 sm:h-auto sm:w-auto sm:min-h-[52px] sm:px-5 sm:py-2.5 sm:text-[19px]"
             >
               <Settings className="h-6 w-6 text-gold" />
-              Settings
-            </button>
+              <span className="hidden sm:inline">Settings</span>
+            </Button>
           </div>
         </header>
 
         {/* Big Search Bar, Shopping List Filter, and Cover/Spine Toggle */}
         <section
           aria-label="Search and view controls"
-          className="mx-auto max-w-6xl space-y-3.5 px-4 pt-5 pb-6 sm:px-6"
+          className="mx-auto max-w-6xl space-y-2 px-3 pt-3 pb-3 sm:space-y-3.5 sm:px-6 sm:pt-5 sm:pb-6"
         >
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-4 h-6 w-6 -translate-y-1/2 text-gold/80" />
@@ -431,9 +437,9 @@ function BookcaseHome() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search title, Stephen King, Richard Bachman, Anne Rice, Joe Hill, Thomas Harris, or notes..."
+              placeholder="Search books, authors, or notes…"
               aria-label="Search books"
-              className="gold-control min-h-[58px] w-full rounded-2xl pr-14 pl-13 text-[19px] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-gold/50"
+              className="gold-control min-h-11 w-full rounded-lg pr-14 pl-13 text-base placeholder:text-gilded-muted sm:min-h-[58px] sm:text-[19px] focus:outline-none focus:ring-2 focus:ring-gold/50"
             />
             {searchQuery && (
               <button
@@ -447,106 +453,26 @@ function BookcaseHome() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setScannerOpen(true)}
-                className="gold-control-active inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110"
-              >
-                <Barcode className="h-6 w-6 shrink-0 text-gold" />
-                Scan Barcode
-              </button>
-
-              {state.shelves.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAddKnickDialog({ open: true, shelfId: state.shelves[0]?.id ?? null })
-                  }
-                  className="gold-control inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110"
-                >
-                  <Sparkles className="h-5 w-5 shrink-0 text-gold" />
-                  Add Knick-Knack
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setPlaceholdersOnly((prev) => !prev)}
-                aria-pressed={placeholdersOnly}
-                className={cn(
-                  "inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-110",
-                  placeholdersOnly ? "gold-control-active" : "gold-control",
-                )}
-              >
-                <ShoppingBag className="h-5 w-5 shrink-0 text-gold" />
-                Placeholders ({counts.placeholders})
-              </button>
-            </div>
-
-            <div
-              className="gold-control inline-flex rounded-xl p-1"
-              role="group"
-              aria-label="Book display style"
-            >
-              <button
-                type="button"
-                onClick={() => updateState((prev) => ({ ...prev, viewMode: "spine" }))}
-                aria-pressed={state.viewMode === "spine"}
-                className={cn(
-                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-all",
-                  state.viewMode === "spine"
-                    ? "gold-control-active"
-                    : "text-stone-200 hover:text-amber-100",
-                )}
-              >
-                <Columns3 className="h-5 w-5 text-gold" />
-                Book Spine View
-              </button>
-              <button
-                type="button"
-                onClick={() => updateState((prev) => ({ ...prev, viewMode: "cover" }))}
-                aria-pressed={state.viewMode === "cover"}
-                className={cn(
-                  "inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-[18px] font-bold transition-all",
-                  state.viewMode === "cover"
-                    ? "gold-control-active"
-                    : "text-stone-200 hover:text-amber-100",
-                )}
-              >
-                <BookOpen className="h-5 w-5 text-gold" />
-                Front Cover View
-              </button>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <Button variant="ghost" onClick={() => setScannerOpen(true)} className="gold-control-active h-auto min-h-11 min-w-0 whitespace-normal rounded-lg px-2 py-2 text-sm sm:min-h-[54px] sm:px-4 sm:text-lg"><Barcode /> Scan Barcode</Button>
+            <Button variant="ghost" disabled={state.shelves.length === 0} onClick={() => setAddKnickDialog({ open: true, shelfId: state.shelves[0]?.id ?? null })} className="gold-control h-auto min-h-11 min-w-0 whitespace-normal rounded-lg px-2 py-2 text-sm sm:min-h-[54px] sm:px-4 sm:text-lg"><Sparkles /> Add Knick-Knack</Button>
+            <Button variant="ghost" onClick={() => setPlaceholdersOnly(prev => !prev)} aria-pressed={placeholdersOnly} className={cn("h-auto min-h-11 min-w-0 whitespace-normal rounded-lg px-2 py-2 text-sm sm:min-h-[54px] sm:px-4 sm:text-lg", placeholdersOnly ? "gold-control-active" : "gold-control")}><ShoppingBag /> Placeholders ({counts.placeholders})</Button>
+            <div className="gold-control grid min-h-11 min-w-0 grid-cols-2 gap-0.5 rounded-lg p-0.5 sm:ml-auto" role="group" aria-label="Book display style">
+              <Button variant="ghost" aria-label="Book Spine View" aria-pressed={state.viewMode === 'spine'} onClick={() => updateState(prev => ({ ...prev, viewMode: 'spine' }))} className={cn("h-auto min-w-0 flex-col gap-0.5 px-1 py-1 text-xs sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-lg", state.viewMode === 'spine' ? 'gold-control-active' : 'text-gilded-muted')}><Columns3 /><span>Spines</span></Button>
+              <Button variant="ghost" aria-label="Front Cover View" aria-pressed={state.viewMode === 'cover'} onClick={() => updateState(prev => ({ ...prev, viewMode: 'cover' }))} className={cn("h-auto min-w-0 flex-col gap-0.5 px-1 py-1 text-xs sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-lg", state.viewMode === 'cover' ? 'gold-control-active' : 'text-gilded-muted')}><BookOpen /><span>Covers</span></Button>
             </div>
           </div>
 
-          {/* Clear Sort By Buttons */}
-          <div className="space-y-2">
-            <span className="font-gothic block text-[17px] font-bold tracking-wider text-gold/90">
-              Sort By
-            </span>
+          <div className="flex items-center gap-2 sm:hidden">
+            <label htmlFor="mobile-sort" className="shrink-0 text-sm font-bold text-gold">Sort By</label>
+            <select id="mobile-sort" value={sortMode} onChange={e => { const chosen = SORT_BUTTONS.find(item => item.mode === e.target.value); if (chosen) { setSortMode(chosen.mode); setPlaceholdersOnly(false); } }} className="gold-control min-h-10 min-w-0 flex-1 rounded-lg px-2 text-base">
+              {SORT_BUTTONS.map(item => <option key={item.mode} value={item.mode}>{item.label}</option>)}
+            </select>
+          </div>
+          <div className="hidden space-y-2 sm:block">
+            <span className="font-gothic block text-[17px] font-bold text-gold">Sort By</span>
             <div className="flex flex-wrap gap-2">
-              {SORT_BUTTONS.map((btn) => {
-                const active = sortMode === btn.mode && !placeholdersOnly;
-                return (
-                  <button
-                    key={btn.mode}
-                    type="button"
-                    onClick={() => {
-                      setSortMode(btn.mode);
-                      setPlaceholdersOnly(false);
-                    }}
-                    aria-pressed={active}
-                    className={cn(
-                      "min-h-[48px] cursor-pointer rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-110",
-                      active ? "gold-control-active" : "gold-control",
-                    )}
-                  >
-                    {btn.label}
-                  </button>
-                );
-              })}
+              {SORT_BUTTONS.map(item => <Button key={item.mode} variant="ghost" onClick={() => { setSortMode(item.mode); setPlaceholdersOnly(false); }} aria-pressed={sortMode === item.mode && !placeholdersOnly} className={cn("h-auto min-h-12 rounded-lg px-4 py-2 text-lg", sortMode === item.mode && !placeholdersOnly ? 'gold-control-active' : 'gold-control')}>{item.label}</Button>)}
             </div>
           </div>
         </section>
@@ -707,6 +633,7 @@ function BookcaseHome() {
 
       <SettingsModal
         open={settingsOpen}
+        sync={sync}
         onClose={() => setSettingsOpen(false)}
         onSaveBackup={handleSaveBackup}
         onShareBackup={handleShareBackup}

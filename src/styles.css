@@ -485,6 +485,7 @@
 
 .gilded-dialog {
   background-color: var(--obsidian);
+  isolation: isolate;
   color: var(--gilded-ink);
   border: 2px solid transparent;
   background-image:
@@ -507,6 +508,15 @@
     inset 0 1px 0 oklch(0.97 0.07 90 / 30%),
     0 24px 64px oklch(0.03 0.008 70 / 88%),
     0 0 28px oklch(0.76 0.14 82 / 18%);
+}
+
+.gilded-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--obsidian);
 }
 
 .gilded-dialog .gold-control {

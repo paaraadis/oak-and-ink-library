@@ -20,3 +20,5 @@
 - [x] Add no-sign-in backup sharing via the device share menu
 - [ ] Test and commit this request
 - [ ] Automatic cross-device syncing without a sign-in screen — requires online storage and private device pairing
+
+- [ ] Compact mobile header and two-column controls
