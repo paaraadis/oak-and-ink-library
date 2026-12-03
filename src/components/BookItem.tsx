@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BOOK_COVER_URLS } from "@/data/bookCovers";
+import { BOOK_COVER_URLS, getSizedCoverUrl } from "@/data/bookCovers";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,7 @@ interface BookCoverArtworkProps {
 }
 
 export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtworkProps) {
-  const coverUrl = record?.customCoverUrl ?? BOOK_COVER_URLS[book.id];
+  const coverUrl = getSizedCoverUrl(record?.customCoverUrl ?? BOOK_COVER_URLS[book.id] ?? "", size);
   const imgRef = useRef<HTMLImageElement>(null);
   const [imgReady, setImgReady] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -88,6 +88,8 @@ export function BookCoverArtwork({ book, record, size = "shelf" }: BookCoverArtw
           src={coverUrl}
           alt={`${book.title} book cover`}
           loading={size === "shelf" ? "lazy" : "eager"}
+          decoding="async"
+          fetchPriority={size === "full" ? "high" : "auto"}
           onLoad={(e) => {
             const el = e.currentTarget;
             if (el.naturalWidth > 0 && el.naturalHeight > 40) {
@@ -160,7 +162,10 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
   const hasCustomSpine = Boolean(record.customSpineUrl);
-  const coverUrl = record.customSpineUrl ?? record.customCoverUrl ?? BOOK_COVER_URLS[book.id];
+  const coverUrl = getSizedCoverUrl(
+    record.customSpineUrl ?? record.customCoverUrl ?? BOOK_COVER_URLS[book.id] ?? "",
+    "shelf",
+  );
   const spineImgRef = useRef<HTMLImageElement>(null);
   const [spineImgReady, setSpineImgReady] = useState(false);
   const [spineImgFailed, setSpineImgFailed] = useState(false);
@@ -207,6 +212,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
             src={coverUrl}
             alt=""
             aria-hidden="true"
+            loading="lazy"
             decoding="async"
             onLoad={(e) => {
               const el = e.currentTarget;

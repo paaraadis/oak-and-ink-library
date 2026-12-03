@@ -1,3 +1,12 @@
+export type CoverDisplaySize = "shelf" | "detail" | "full";
+
+/** Use Open Library's medium images for shelf thumbnails; reserve large files for the full jacket view. */
+export function getSizedCoverUrl(url: string, displaySize: CoverDisplaySize): string {
+  const targetSize = displaySize === "full" ? "L" : "M";
+  if (!url.startsWith("https://covers.openlibrary.org/b/")) return url;
+  return url.replace(/-[SML]\.jpg(?=\?|$)/, `-${targetSize}.jpg`);
+}
+
 // Verified Open Library cover image URLs (falls back to vintage cloth cover if unavailable)
 export const BOOK_COVER_URLS: Record<string, string> = {
   "rb-bachman-books": "https://covers.openlibrary.org/b/isbn/0453005071-L.jpg",

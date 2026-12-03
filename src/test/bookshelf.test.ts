@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { groupUnplacedBooksByAuthor } from "@/components/UnplacedCatalogShelves";
 import { ANNE_RICE_BOOKS } from "@/data/anneRiceBooks";
-import { BOOK_COVER_URLS } from "@/data/bookCovers";
+import { BOOK_COVER_URLS, getSizedCoverUrl } from "@/data/bookCovers";
 import { ALL_BOOKS, JOE_HILL_BOOKS, THOMAS_HARRIS_BOOKS } from "@/data/otherAuthorsBooks";
 import { STEPHEN_KING_BOOKS, STEPHEN_KING_RELATED_BOOKS } from "@/data/stephenKingBooks";
 import { classifyEditionTag } from "@/lib/editionCovers";
@@ -64,6 +64,16 @@ describe("Oak Bookcase catalog and collector logic", () => {
     expect(new Set(ALL_BOOKS.map((b) => b.id)).size).toBe(ALL_BOOKS.length);
     expect(Object.keys(BOOK_COVER_URLS).length).toBe(ALL_BOOKS.length);
     expect(createInitialBookcaseState().viewMode).toBe("spine");
+  });
+
+  it("uses medium Open Library images on shelves and large images only for full-cover view", () => {
+    const large = "https://covers.openlibrary.org/b/id/9256043-L.jpg";
+    const medium = "https://covers.openlibrary.org/b/id/9256043-M.jpg";
+    expect(getSizedCoverUrl(large, "shelf")).toBe(medium);
+    expect(getSizedCoverUrl(large, "detail")).toBe(medium);
+    expect(getSizedCoverUrl(medium, "full")).toBe(large);
+    expect(getSizedCoverUrl(`${large}?default=false`, "shelf")).toBe(`${medium}?default=false`);
+    expect(getSizedCoverUrl("data:image/jpeg;base64,abc", "shelf")).toBe("data:image/jpeg;base64,abc");
   });
 
   it("filters to Placeholders Only for the Shopping List", () => {
