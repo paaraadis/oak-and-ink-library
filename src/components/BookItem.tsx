@@ -159,7 +159,8 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
   const isNotOwned = record.status === "not-owned";
   const authorLabel = book.penName ? `${book.penName}` : book.author;
   const authorLast = authorLabel.split(" ").at(-1) ?? authorLabel;
-  const coverUrl = record.customSpineUrl;
+  const hasCustomSpine = Boolean(record.customSpineUrl);
+  const coverUrl = record.customSpineUrl ?? record.customCoverUrl ?? BOOK_COVER_URLS[book.id];
   const spineImgRef = useRef<HTMLImageElement>(null);
   const [spineImgReady, setSpineImgReady] = useState(false);
   const [spineImgFailed, setSpineImgFailed] = useState(false);
@@ -199,7 +200,7 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
           isFirst ? "First Edition" : isPlaceholder ? "Placeholder Copy" : "Not Owned"
         }`}
       >
-        {/* Dedicated spine photo; never crop a front jacket into a pretend spine. */}
+        {/* Uploaded spine photo takes precedence over the artwork-based default. */}
         {coverUrl && !spineImgFailed && (
           <img
             ref={spineImgRef}
@@ -217,16 +218,18 @@ export function BookItem({ book, record, viewMode, onSelect }: BookItemProps) {
             }}
             onError={() => setSpineImgFailed(true)}
             className={cn(
-              "pointer-events-none absolute inset-0 z-[1] h-full w-full object-fill transition-opacity duration-200",
+              "pointer-events-none absolute inset-0 z-[1] h-full w-full transition-opacity duration-200",
+              hasCustomSpine ? "object-fill" : "scale-110 object-cover object-center brightness-[0.86] contrast-[1.08]",
               spineImgReady ? "opacity-100" : "opacity-0",
             )}
           />
         )}
 
+        {!hasCustomSpine && <div className="spine-artwork-scrim pointer-events-none absolute inset-0 z-[2]" />}
         {/* Lighting stays subtle over a verified spine photo. */}
         <div className="book-spine-texture pointer-events-none absolute inset-0 z-[3]" />
 
-        {!spineImgReady && (<>
+        {(!hasCustomSpine || !spineImgReady) && (<>
         {isFirst ? (
           <span
             className="gold-ribbon-badge relative z-[4] w-full rounded-[2px] py-0.5 text-[11px] font-bold tracking-wider uppercase"

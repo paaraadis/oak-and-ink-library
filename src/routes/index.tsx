@@ -161,7 +161,7 @@ function BookcaseHome() {
   const unassignedBooks = useMemo(
     () =>
       getFilteredAndSortedBooks(state, searchQuery, false, "year-asc").filter(
-        (b) => !placedBookIds.has(b.id),
+        (b) => !placedBookIds.has(b.id) && getBookRecord(state, b.id).status === "not-owned",
       ),
     [state, searchQuery, placedBookIds],
   );
@@ -463,16 +463,10 @@ function BookcaseHome() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:hidden">
-            <label htmlFor="mobile-sort" className="shrink-0 text-sm font-bold text-gold">Sort By</label>
-            <select id="mobile-sort" value={sortMode} onChange={e => { const chosen = SORT_BUTTONS.find(item => item.mode === e.target.value); if (chosen) { setSortMode(chosen.mode); setPlaceholdersOnly(false); } }} className="gold-control min-h-10 min-w-0 flex-1 rounded-lg px-2 text-base">
-              {SORT_BUTTONS.map(item => <option key={item.mode} value={item.mode}>{item.label}</option>)}
-            </select>
-          </div>
-          <div className="hidden space-y-2 sm:block">
-            <span className="font-gothic block text-[17px] font-bold text-gold">Sort By</span>
-            <div className="flex flex-wrap gap-2">
-              {SORT_BUTTONS.map(item => <Button key={item.mode} variant="ghost" onClick={() => { setSortMode(item.mode); setPlaceholdersOnly(false); }} aria-pressed={sortMode === item.mode && !placeholdersOnly} className={cn("h-auto min-h-12 rounded-lg px-4 py-2 text-lg", sortMode === item.mode && !placeholdersOnly ? 'gold-control-active' : 'gold-control')}>{item.label}</Button>)}
+          <div className="space-y-1">
+            <span className="font-gothic block text-sm font-bold text-gold sm:text-base">Sort By</span>
+            <div role="region" aria-label="Swipeable book filters" tabIndex={0} className="shelf-scroll-strip flex gap-2 overflow-x-auto pb-1">
+              {SORT_BUTTONS.map(item => <Button key={item.mode} variant="ghost" onClick={() => { setSortMode(item.mode); setPlaceholdersOnly(false); }} aria-pressed={sortMode === item.mode && !placeholdersOnly} className={cn("h-auto min-h-10 shrink-0 rounded-lg px-3 py-2 text-sm sm:min-h-12 sm:px-4 sm:text-lg", sortMode === item.mode && !placeholdersOnly ? 'gold-control-active' : 'gold-control')}>{item.label}</Button>)}
             </div>
           </div>
         </section>
@@ -526,18 +520,6 @@ function BookcaseHome() {
                     </button>
                   </div>
 
-                  {/* Remaining Pre-Loaded Author Catalog Books — Separated by Author with Swipe */}
-                  <UnplacedCatalogShelves
-                    books={unassignedBooks}
-                    records={state.records}
-                    viewMode={state.viewMode}
-                    emptyMessage={
-                      searchActive
-                        ? "No matching books outside your shelves."
-                        : "Every catalog book is placed on one of your wooden shelves!"
-                    }
-                    onSelectBook={setSelectedBookId}
-                  />
                 </>
               ) : (
                 <SortedPlankCase
@@ -570,6 +552,9 @@ function BookcaseHome() {
             <GothicFiligreeDivider className="w-full max-w-lg text-gold/70" />
           </div>
         </div>
+        {showCustomShelves && <div className="mt-6 overflow-hidden rounded-lg border border-gold/30">
+          <UnplacedCatalogShelves books={unassignedBooks} records={state.records} viewMode="cover" emptyMessage="No unowned books match your search." onSelectBook={setSelectedBookId} />
+        </div>}
       </main>
 
       {/* Modals */}

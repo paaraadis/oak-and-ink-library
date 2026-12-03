@@ -34,8 +34,10 @@ use the editor.
 - **Local-first bookcase state:** Hydrate localStorage in useEffect and retain JSON backups; optional Cloud sync uses a private cryptographically random device link, not accounts or a login flow.
 - **Installable PWA:** Maintain manifest-only iPhone home-screen support (`public/manifest.webmanifest`, icons in `public/`, and Apple meta links in `src/routes/__root.tsx`) without adding a service worker.
 
-- Store spine photos separately from front jackets and preserve them through edition changes and backups; front-cover crops are not accurate spine artwork.
+- Store uploaded spine photos separately and give them priority over the artwork-based default spine treatment; preserve uploads through edition changes and backups.
 - Resolve legacy Bachman story IDs to one omnibus during restore, merging notes and deduplicating placements so existing local collections survive catalog changes.
 - Retain distinct edition records even when they share artwork, and paginate edition lookup so paperback formats are not dropped.
 - Exchange sync documents only through the key-verifying SQL function; direct table access stays denied, and only key hashes are stored.
 - Normalize shelves by ID and send field-level differences against a persisted baseline to preserve separate-device edits and pending offline changes.
+
+- Present unowned, unplaced books in a separate cover catalog grouped by author; filtered shelf views and filter controls use horizontal scrolling.

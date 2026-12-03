@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { BookItem } from "@/components/BookItem";
 import { GothicBaySpandrels } from "@/components/GothicOrnaments";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
@@ -14,20 +13,6 @@ interface SortedPlankCaseProps {
   onSelectBook: (bookId: string) => void;
 }
 
-function computePerRow(width: number, viewMode: ViewMode): number {
-  if (viewMode === "spine") {
-    if (width < 520) return 6;
-    if (width < 820) return 10;
-    if (width < 1120) return 14;
-    return 18;
-  }
-  if (width < 480) return 2;
-  if (width < 720) return 3;
-  if (width < 980) return 4;
-  if (width < 1200) return 5;
-  return 6;
-}
-
 export function SortedPlankCase({
   title,
   subtitle,
@@ -37,14 +22,7 @@ export function SortedPlankCase({
   emptyMessage,
   onSelectBook,
 }: SortedPlankCaseProps) {
-  const [perRow, setPerRow] = useState(() => (viewMode === "spine" ? 10 : 4));
-
-  useEffect(() => {
-    const update = () => setPerRow(computePerRow(window.innerWidth, viewMode));
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [viewMode]);
+  const perRow = 24;
 
   const rows: BookCatalogEntry[][] = [];
   for (let i = 0; i < books.length; i += perRow) {
@@ -77,7 +55,7 @@ export function SortedPlankCase({
               <GothicBaySpandrels />
               <div
                 className={cn(
-                  "flex flex-wrap items-end justify-center pb-2.5 sm:justify-start",
+                  "shelf-scroll-strip flex items-end overflow-x-auto pb-2.5 pt-1",
                   viewMode === "spine" ? "gap-[3px]" : "gap-3 sm:gap-4",
                 )}
               >
