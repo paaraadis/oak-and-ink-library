@@ -442,7 +442,7 @@ export function SettingsModal({
         <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
-            Pams Bookshelf Settings
+            My Bookshelf Settings
           </DialogTitle>
           <DialogDescription className="text-[18px] text-gilded-muted">
             {sync.linked ? 'Your bookshelf is saved here and shared with your linked devices.' : 'Saved on this device. Link your devices below for automatic updates without signing in.'}
@@ -487,7 +487,7 @@ export function SettingsModal({
             <p className="font-gothic font-bold tracking-wide text-gold">Add to Your iPhone Home Screen</p>
             <p className="mt-1 text-gilded-muted">
               In Safari on your iPhone, tap the Share button at the bottom and tap{" "}
-              <span className="font-semibold text-gilded-ink">Add to Home Screen</span> so Pams Bookshelf opens just like a real app.
+              <span className="font-semibold text-gilded-ink">Add to Home Screen</span> so My Bookshelf opens just like a real app.
             </p>
           </div>
         </div>

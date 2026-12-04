@@ -18,7 +18,6 @@ import {
 } from "@/components/BarcodeScannerModal";
 import { BookDetailModal } from "@/components/BookDetailModal";
 import {
-  CathedralCrest,
   GothicBookcaseCrown,
   GothicFiligreeDivider,
 } from "@/components/GothicOrnaments";
@@ -56,13 +55,13 @@ import { useBookcaseSync } from '@/hooks/use-bookcase-sync';
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pams Bookshelf — First Edition & Book Collector Shelf" },
+      { title: "My Bookshelf — First Edition & Book Collector Shelf" },
       {
         name: "description",
         content:
           "A warm wooden bookcase for organizing Stephen King, Richard Bachman, Anne Rice, Joe Hill, and Thomas Harris first editions and placeholder copies.",
       },
-      { property: "og:title", content: "Pams Bookshelf" },
+      { property: "og:title", content: "My Bookshelf" },
       {
         property: "og:description",
         content:
@@ -352,17 +351,17 @@ function BookcaseHome() {
     const dateStamp = new Date().toISOString().slice(0, 10);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `pams-bookshelf-backup-${dateStamp}.json`;
+    a.download = `my-bookshelf-backup-${dateStamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup file saved to your device.");
   };
 
   const handleShareBackup = async () => {
-    const file = new File([JSON.stringify(state, null, 2)], `pams-bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+    const file = new File([JSON.stringify(state, null, 2)], `my-bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "Pams Bookshelf Backup" });
+        await navigator.share({ files: [file], title: "My Bookshelf Backup" });
       } catch (err) {
         if (!(err instanceof DOMException && err.name === "AbortError")) {
           toast.error("Sharing is unavailable here. Save the backup file and send it instead.");
@@ -400,10 +399,9 @@ function BookcaseHome() {
         <header className="border-b border-gold/25">
           <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:flex sm:flex-wrap sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
-              <CathedralCrest className="h-9 w-7 shrink-0 sm:h-14 sm:w-11" />
               <div className="min-w-0">
                 <h1 className="font-gothic text-xl font-bold text-gilded-ink sm:text-4xl">
-                  Pams Bookshelf
+                  My Bookshelf
                 </h1>
                 <p className="mt-0.5 text-sm text-gilded-muted sm:text-[18px]">
                   <span className="font-bold text-gold">{counts.firstEditions}</span> First Editions

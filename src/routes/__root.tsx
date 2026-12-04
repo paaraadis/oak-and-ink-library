@@ -82,14 +82,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#542e1a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Pams Bookshelf" },
-      { title: "Pams Bookshelf" },
+      { name: "apple-mobile-web-app-title", content: "My Bookshelf" },
+      { title: "My Bookshelf" },
       {
         name: "description",
         content:
           "A warm wooden bookcase for collecting Stephen King, Richard Bachman, Joe Hill, and Thomas Harris books.",
       },
-      { property: "og:title", content: "Pams Bookshelf" },
+      { property: "og:title", content: "My Bookshelf" },
       {
         property: "og:description",
         content:

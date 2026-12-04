@@ -25,3 +25,5 @@
 - [x] Restore artwork-based default spines while retaining actual-spine uploads
 - [x] Separate unowned books into a swipeable catalog
 - [x] Make filtered/sorted book rows horizontally swipeable like main shelves
+- [x] Rename app back to My Bookshelf and remove the icon beside the title
+- [x] Confirm uploaded knick-knacks sync across linked devices
