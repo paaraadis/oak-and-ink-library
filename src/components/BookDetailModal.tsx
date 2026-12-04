@@ -114,29 +114,29 @@ export function BookDetailModal({
                     Cover shown: {record.coverEditionLabel}
                   </p>
                 )}
-                <div className="mt-3 flex flex-wrap gap-2.5">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setFullCoverOpen(true)}
-                    className="gold-control inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115"
+                    className="gold-control modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115"
                   >
-                    <Eye className="h-5 w-5 text-gold" />
+                    <Eye className="h-4 w-4 shrink-0 text-gold" />
                     View Full Cover
                   </button>
                   <button
                     type="button"
                     onClick={() => setCoverPickerOpen(true)}
-                    className="gold-control inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115"
+                    className="gold-control modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115"
                   >
-                    <ImagePlus className="h-5 w-5 text-gold" />
+                    <ImagePlus className="h-4 w-4 shrink-0 text-gold" />
                     Change Edition / Photo
                   </button>
                   <button
                     type="button"
                     onClick={() => setScannerOpen(true)}
-                    className="gold-control inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115"
+                    className="gold-control modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115"
                   >
-                    <Barcode className="h-5 w-5 text-gold" />
+                    <Barcode className="h-4 w-4 shrink-0 text-gold" />
                     Scan Barcode
                   </button>
                 </div>
@@ -147,9 +147,9 @@ export function BookDetailModal({
         <GothicFiligreeDivider className="my-1" />
 
         {/* Edition Status Selector */}
-        <section className="mt-2 space-y-2.5">
-          <h3 className="font-gothic text-[19px] font-bold tracking-wide text-gold">Edition Status</h3>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <section className="mt-2 space-y-2">
+          <h3 className="font-gothic text-[17px] font-bold tracking-wide text-gold sm:text-[18px]">Edition Status</h3>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {statusOptions.map((opt) => {
               const active = record.status === opt.value;
               return (
@@ -158,20 +158,20 @@ export function BookDetailModal({
                   type="button"
                   onClick={() => onUpdateStatus(book.id, opt.value)}
                   className={cn(
-                    "flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl px-4 py-3 text-left transition-all hover:brightness-115",
+                    "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left transition-all hover:brightness-115",
                     active && opt.value === "first-edition" && "gold-control-active",
                     active && opt.value === "placeholder" && "gold-control-placeholder",
                     active && opt.value === "not-owned" && "gold-control-active",
                     !active && "gold-control opacity-85 hover:opacity-100",
                   )}
                 >
-                  <span className="flex items-center gap-2 text-[19px] font-bold">
-                    {opt.value === "first-edition" && <BookmarkCheck className="h-5 w-5 shrink-0 text-gold" />}
-                    {opt.value === "placeholder" && <ShoppingBag className="h-5 w-5 shrink-0 text-gold" />}
-                    {opt.value === "not-owned" && <XCircle className="h-5 w-5 shrink-0 text-gold" />}
+                  <span className="flex items-center gap-1.5 text-sm font-bold sm:text-[15px]">
+                    {opt.value === "first-edition" && <BookmarkCheck className="h-4 w-4 shrink-0 text-gold" />}
+                    {opt.value === "placeholder" && <ShoppingBag className="h-4 w-4 shrink-0 text-gold" />}
+                    {opt.value === "not-owned" && <XCircle className="h-4 w-4 shrink-0 text-gold" />}
                     {opt.label}
                   </span>
-                  <span className="mt-0.5 text-[15px] text-gilded-muted">{opt.helper}</span>
+                  <span className="mt-0.5 text-xs text-gilded-muted sm:text-[13px]">{opt.helper}</span>
                 </button>
               );
             })}
@@ -179,11 +179,11 @@ export function BookDetailModal({
         </section>
 
         {/* Tap-to-Assign Shelf Menu */}
-        <section className="mt-3 space-y-2.5">
-          <h3 className="font-gothic text-[19px] font-bold tracking-wide text-gold">
+        <section className="mt-3 space-y-2">
+          <h3 className="font-gothic text-[17px] font-bold tracking-wide text-gold sm:text-[18px]">
             Place on a Wooden Shelf
           </h3>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {shelves.map((shelf) => {
               const isHere = currentShelf?.id === shelf.id;
               return (
@@ -192,11 +192,11 @@ export function BookDetailModal({
                   type="button"
                   onClick={() => onAssignShelf(book.id, shelf.id)}
                   className={cn(
-                    "inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115",
+                    "modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115",
                     isHere ? "gold-control-active" : "gold-control",
                   )}
                 >
-                  {isHere && <Check className="h-5 w-5 shrink-0 text-gold" />}
+                  {isHere && <Check className="h-4 w-4 shrink-0 text-gold" />}
                   {shelf.name}
                 </button>
               );
@@ -205,38 +205,38 @@ export function BookDetailModal({
               type="button"
               onClick={() => onAssignShelf(book.id, null)}
               className={cn(
-                "inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115",
+                "modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115",
                 !currentShelf ? "gold-control-active" : "gold-control",
               )}
             >
-              {!currentShelf && <Check className="h-5 w-5 shrink-0 text-gold" />}
+              {!currentShelf && <Check className="h-4 w-4 shrink-0 text-gold" />}
               Not on a Shelf
             </button>
           </div>
 
           {currentShelf && shelfItem && (
-            <div className="gilded-recessed-panel mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
-              <span className="text-[18px] font-semibold text-gilded-ink">
+            <div className="gilded-recessed-panel mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3">
+              <span className="text-sm font-semibold text-gilded-ink sm:text-[15px]">
                 Spot {shelfItemIndex + 1} of {currentShelf.items.length} on {currentShelf.name}
               </span>
-              <div className="flex gap-2.5">
+              <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={shelfItemIndex <= 0}
                   onClick={() => onMoveBook(currentShelf.id, shelfItem.id, -1)}
-                  className="gold-control inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="gold-control modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ArrowLeft className="h-5 w-5 text-gold" />
+                  <ArrowLeft className="h-4 w-4 text-gold" />
                   Move Left
                 </button>
                 <button
                   type="button"
                   disabled={shelfItemIndex >= currentShelf.items.length - 1}
                   onClick={() => onMoveBook(currentShelf.id, shelfItem.id, 1)}
-                  className="gold-control inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="gold-control modal-btn inline-flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Move Right
-                  <ArrowRight className="h-5 w-5 text-gold" />
+                  <ArrowRight className="h-4 w-4 text-gold" />
                 </button>
               </div>
             </div>
@@ -258,11 +258,11 @@ export function BookDetailModal({
           />
         </section>
 
-          <div className="mt-4 flex justify-end">
+          <div className="mt-3 flex justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="gold-control-active min-h-[52px] cursor-pointer rounded-xl px-8 py-2.5 text-[19px] font-bold transition-all hover:brightness-115"
+              className="gold-control-active modal-btn cursor-pointer px-6 transition-all hover:brightness-115"
             >
               Done
             </button>
@@ -288,7 +288,7 @@ export function BookDetailModal({
           <button
             type="button"
             onClick={() => setFullCoverOpen(false)}
-            className="gold-control-active mt-2 min-h-[52px] w-full cursor-pointer rounded-xl px-6 py-2.5 text-[19px] font-bold transition-all hover:brightness-115"
+            className="gold-control-active modal-btn mt-2 w-full cursor-pointer transition-all hover:brightness-115"
           >
             Back to Book Details
           </button>

@@ -53,6 +53,8 @@ export function SortedPlankCase({
           <div key={rowIdx}>
             <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
               <GothicBaySpandrels />
+              {rowIdx === 0 && <span aria-hidden="true" className="css-spiderweb css-spiderweb-tl" />}
+              {rowIdx === 1 && <span aria-hidden="true" className="css-spiderweb css-spiderweb-tr css-spiderweb-sm" />}
               <div
                 className={cn(
                   "shelf-scroll-strip flex items-end overflow-x-auto pb-2.5 pt-1",

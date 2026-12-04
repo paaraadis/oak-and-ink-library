@@ -235,23 +235,23 @@ export function BarcodeScannerModal({
         <GothicFiligreeDivider />
 
         {/* Camera / Photo Action Buttons */}
-        <div className="mt-1 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {!cameraActive ? (
             <button
               type="button"
               onClick={startCamera}
-              className="gold-control-active inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
+              className="gold-control-active modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115"
             >
-              <Camera className="h-5 w-5 shrink-0 text-gold" />
+              <Camera className="h-4 w-4 shrink-0 text-gold" />
               Open Camera Scanner
             </button>
           ) : (
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/85 px-4 py-2.5 text-[18px] font-bold text-destructive-foreground hover:bg-destructive"
+              className="modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 border border-destructive/80 bg-destructive/85 text-destructive-foreground hover:bg-destructive"
             >
-              <StopCircle className="h-5 w-5 shrink-0" />
+              <StopCircle className="h-4 w-4 shrink-0" />
               Stop Camera
             </button>
           )}
@@ -259,9 +259,9 @@ export function BarcodeScannerModal({
           <button
             type="button"
             onClick={() => photoInputRef.current?.click()}
-            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
+            className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115"
           >
-            <Upload className="h-5 w-5 shrink-0 text-gold" />
+            <Upload className="h-4 w-4 shrink-0 text-gold" />
             Photo of Barcode
           </button>
           <input
@@ -312,17 +312,17 @@ export function BarcodeScannerModal({
               value={isbnInput}
               onChange={(e) => setIsbnInput(e.target.value)}
               placeholder="e.g. 9780385121675 or 0670813028"
-              className="gold-control min-h-[52px] flex-1 rounded-xl px-4 text-[18px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
+              className="gold-control modal-input flex-1 text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
             <button
               type="submit"
               disabled={loading}
-              className="gold-control inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
+              className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:opacity-60"
             >
               {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-gold" />
+                <Loader2 className="h-4 w-4 animate-spin text-gold" />
               ) : (
-                <Search className="h-5 w-5 text-gold" />
+                <Search className="h-4 w-4 text-gold" />
               )}
               Check Edition
             </button>
@@ -400,26 +400,26 @@ export function BarcodeScannerModal({
                     type="button"
                     onClick={() => setChosenStatus("first-edition")}
                     className={cn(
-                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-[17px] font-bold transition-all hover:brightness-115",
+                      "modal-btn flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115",
                       chosenStatus === "first-edition"
                         ? "gold-control-active"
                         : "gold-control opacity-85 hover:opacity-100",
                     )}
                   >
-                    <BookmarkCheck className="h-5 w-5 shrink-0 text-gold" />
+                    <BookmarkCheck className="h-4 w-4 shrink-0 text-gold" />
                     Mark First Edition
                   </button>
                   <button
                     type="button"
                     onClick={() => setChosenStatus("placeholder")}
                     className={cn(
-                      "flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-[17px] font-bold transition-all hover:brightness-115",
+                      "modal-btn flex cursor-pointer items-center gap-1.5 transition-all hover:brightness-115",
                       chosenStatus === "placeholder"
                         ? "gold-control-placeholder"
                         : "gold-control opacity-85 hover:opacity-100",
                     )}
                   >
-                    <ShoppingBag className="h-5 w-5 shrink-0 text-gold" />
+                    <ShoppingBag className="h-4 w-4 shrink-0 text-gold" />
                     Mark Placeholder Copy
                   </button>
                 </div>
@@ -438,9 +438,9 @@ export function BarcodeScannerModal({
                   <button
                     type="button"
                     onClick={handleApply}
-                    className="gold-control-active inline-flex min-h-[52px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
+                    className="gold-control-active modal-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115"
                   >
-                    <Check className="h-5 w-5 text-gold" />
+                    <Check className="h-4 w-4 text-gold" />
                     Save Edition to Bookshelf
                   </button>
                   {onOpenBook && !targetBook && (
@@ -450,7 +450,7 @@ export function BarcodeScannerModal({
                         onClose();
                         onOpenBook(activeBook.id);
                       }}
-                      className="gold-control min-h-[52px] cursor-pointer rounded-xl px-4 py-2.5 text-[17px] font-bold transition-all hover:brightness-115"
+                      className="gold-control modal-btn cursor-pointer transition-all hover:brightness-115"
                     >
                       Open Book Details
                     </button>

@@ -110,7 +110,7 @@ export function AddKnickKnackModal({
                     type="button"
                     onClick={() => setSelectedShelfId(shelf.id)}
                     className={cn(
-                      "min-h-[44px] cursor-pointer rounded-xl px-3.5 py-1.5 text-[16px] font-bold transition-all hover:brightness-115",
+                      "modal-btn cursor-pointer transition-all hover:brightness-115",
                       selected ? "gold-control-active" : "gold-control",
                     )}
                   >
@@ -137,18 +137,18 @@ export function AddKnickKnackModal({
               onChange={(e) => setCustomName(e.target.value)}
               placeholder="Name (e.g. Pennywise Funko, Paper Boat)"
               aria-label="Custom knick-knack name"
-              className="gold-control min-h-[52px] flex-1 rounded-xl px-3.5 text-[18px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
+              className="gold-control modal-input flex-1 text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
             <button
               type="button"
               disabled={uploading}
               onClick={() => customFileRef.current?.click()}
-              className="gold-control-active inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
+              className="gold-control-active modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:opacity-60"
             >
               {uploading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-gold" />
+                <Loader2 className="h-4 w-4 animate-spin text-gold" />
               ) : (
-                <ImagePlus className="h-5 w-5 text-gold" />
+                <ImagePlus className="h-4 w-4 text-gold" />
               )}
               Upload Photo
             </button>
@@ -198,9 +198,9 @@ export function AddKnickKnackModal({
                     type="button"
                     onClick={() => onDeleteSavedTrinket(item.id)}
                     aria-label={`Delete saved ${item.label}`}
-                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gilded-muted transition-colors hover:bg-destructive/20 hover:text-destructive"
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gilded-muted transition-colors hover:bg-destructive/20 hover:text-destructive"
                   >
-                    <Trash2 className="h-5 w-5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               ))}
@@ -254,24 +254,24 @@ export function ManageKnickKnackModal({
             className="shelf-trinket-shadow h-36 w-36"
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             disabled={idx <= 0}
             onClick={() => onMove(shelf.id, target.itemId, -1)}
-            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+            className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ArrowLeft className="h-5 w-5 text-gold" />
+            <ArrowLeft className="h-4 w-4 text-gold" />
             Move Left
           </button>
           <button
             type="button"
             disabled={idx >= shelf.items.length - 1}
             onClick={() => onMove(shelf.id, target.itemId, 1)}
-            className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+            className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Move Right
-            <ArrowRight className="h-5 w-5 text-gold" />
+            <ArrowRight className="h-4 w-4 text-gold" />
           </button>
         </div>
         <button
@@ -280,9 +280,9 @@ export function ManageKnickKnackModal({
             onRemove(shelf.id, target.itemId);
             onClose();
           }}
-          className="mt-2 inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/85 px-4 py-2 text-[18px] font-bold text-destructive-foreground transition-all hover:bg-destructive"
+          className="modal-btn mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-destructive/80 bg-destructive/85 text-destructive-foreground transition-all hover:bg-destructive"
         >
-          <Trash2 className="h-5 w-5" />
+          <Trash2 className="h-4 w-4" />
           Remove from Shelf
         </button>
       </DialogContent>
@@ -352,38 +352,38 @@ export function EditShelfModal({
                 setError("");
               }}
               placeholder="e.g. Top Shelf, Hallway Case, Dark Tower Row"
-              className="gold-control mt-1.5 min-h-[52px] w-full rounded-xl px-4 text-[19px] text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
+              className="gold-control modal-input mt-1.5 w-full text-gilded-ink placeholder:text-gilded-muted/70 focus:outline-none focus:ring-2 focus:ring-gold/60"
             />
             {error && <p className="mt-1.5 text-[17px] font-semibold text-gold">{error}</p>}
           </div>
 
           <button
             type="submit"
-            className="gold-control-active min-h-[54px] w-full cursor-pointer rounded-xl px-6 py-2.5 text-[19px] font-bold transition-all hover:brightness-115"
+            className="gold-control-active modal-btn w-full cursor-pointer transition-all hover:brightness-115"
           >
             {isNew ? "Add Shelf" : "Save Shelf Name"}
           </button>
         </form>
 
         {!isNew && shelf && (
-          <div className="mt-3 space-y-3 border-t border-gold/25 pt-4">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="mt-2.5 space-y-2.5 border-t border-gold/25 pt-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={shelfIndex <= 0}
                 onClick={() => onMoveShelf(shelf.id, -1)}
-                className="gold-control inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+                className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowUp className="h-5 w-5 text-gold" />
+                <ArrowUp className="h-4 w-4 text-gold" />
                 Move Up
               </button>
               <button
                 type="button"
                 disabled={shelfIndex >= totalShelves - 1}
                 onClick={() => onMoveShelf(shelf.id, 1)}
-                className="gold-control inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[18px] font-bold transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
+                className="gold-control modal-btn inline-flex cursor-pointer items-center justify-center gap-1.5 transition-all hover:brightness-115 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowDown className="h-5 w-5 text-gold" />
+                <ArrowDown className="h-4 w-4 text-gold" />
                 Move Down
               </button>
             </div>
@@ -394,9 +394,9 @@ export function EditShelfModal({
                 onDeleteShelf(shelf.id);
                 onClose();
               }}
-              className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-destructive/80 bg-destructive/20 px-4 text-[18px] font-bold text-gilded-ink transition-all hover:bg-destructive hover:text-destructive-foreground"
+              className="modal-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-destructive/80 bg-destructive/20 text-gilded-ink transition-all hover:bg-destructive hover:text-destructive-foreground"
             >
-              <Trash2 className="h-5 w-5" />
+              <Trash2 className="h-4 w-4" />
               Delete Shelf (Books Stay Safe)
             </button>
           </div>
@@ -451,27 +451,27 @@ export function SettingsModal({
 
         <GothicFiligreeDivider />
 
-        <div className="mt-3 space-y-3.5">
+        <div className="mt-2.5 space-y-2.5">
           <DeviceSyncControls sync={sync} />
-          <p className="text-[17px] text-gilded-muted">To transfer your phone changes, save a backup on your phone, send that file to this device, and restore it here. Restoring replaces this browser’s bookshelf; save a backup here first.</p>
-          <Button variant="ghost" onClick={onShareBackup} className="gold-control-active h-auto min-h-[60px] w-full whitespace-normal px-5 py-3 text-[19px] font-bold">
-            <Share2 /> Share Backup
+          <p className="text-sm text-gilded-muted sm:text-[15px]">To transfer your phone changes, save a backup on your phone, send that file to this device, and restore it here. Restoring replaces this browser’s bookshelf; save a backup here first.</p>
+          <Button variant="ghost" onClick={onShareBackup} className="gold-control-active modal-btn h-auto w-full cursor-pointer gap-2 whitespace-normal">
+            <Share2 className="h-4 w-4 shrink-0 text-gold" /> Share Backup
           </Button>
           <button
             type="button"
             onClick={onSaveBackup}
-            className="gold-control-active flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-5 py-3 text-[19px] font-bold transition-all hover:brightness-115"
+            className="gold-control-active modal-btn flex w-full cursor-pointer items-center justify-center gap-2 transition-all hover:brightness-115"
           >
-            <Download className="h-6 w-6 shrink-0 text-gold" />
+            <Download className="h-4 w-4 shrink-0 text-gold" />
             Save Backup
           </button>
 
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="gold-control flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-5 py-3 text-[19px] font-bold transition-all hover:brightness-115"
+            className="gold-control modal-btn flex w-full cursor-pointer items-center justify-center gap-2 transition-all hover:brightness-115"
           >
-            <Upload className="h-6 w-6 shrink-0 text-gold" />
+            <Upload className="h-4 w-4 shrink-0 text-gold" />
             Restore Backup
           </button>
           <input

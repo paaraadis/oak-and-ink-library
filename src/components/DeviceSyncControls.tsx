@@ -14,7 +14,7 @@ export function DeviceSyncControls({ sync }: { sync: ReturnType<typeof useBookca
     catch (err) { toast.error(err instanceof Error ? err.message : 'Could not connect this device.'); }
     finally { setBusy(false); }
   }
-  const control = 'gold-control h-auto min-h-11 whitespace-normal px-3 py-2 text-base';
+  const control = 'gold-control modal-btn h-auto cursor-pointer whitespace-normal';
   return <section className="space-y-3 border-b border-gold/25 pb-4">
     <h3 className="font-gothic text-lg text-gold">Device Sync</h3>
     <p role="status" className="text-base text-gilded-muted">{sync.status}</p>
@@ -32,7 +32,7 @@ export function DeviceSyncControls({ sync }: { sync: ReturnType<typeof useBookca
     </>}
     <label className="block space-y-1 text-base text-gilded-ink">
       <span>Link to an Existing Bookshelf</span>
-      <input type="text" value={input} onChange={e => setInput(e.target.value)} placeholder="Paste private device link" className="gold-control w-full min-w-0 rounded-md px-3 py-2 text-base" />
+      <input type="text" value={input} onChange={e => setInput(e.target.value)} placeholder="Paste private device link" className="gold-control modal-input w-full min-w-0" />
     </label>
     <p className="text-sm text-gilded-muted">Joining replaces this device’s bookshelf with the linked one. Save a backup here first.</p>
     <Button variant="ghost" className={`${control} w-full`} disabled={busy || !input.trim()} onClick={() => void perform(async () => { await sync.join(input); setInput(''); toast.success('This device is now linked.'); })}><Link2 /> Join Linked Bookshelf</Button>

@@ -123,14 +123,14 @@ export function CoverEditionModal({
         <GothicFiligreeDivider />
 
         {/* Upload Your Own Photo + Reset */}
-        <div className="mt-2 flex flex-wrap gap-3">
+        <div className="mt-2 flex flex-wrap gap-2">
           <Button variant="ghost"
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="gold-control-active inline-flex min-h-[54px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl px-5 py-2.5 text-[19px] font-bold transition-all hover:brightness-115 disabled:opacity-60"
+            className="gold-control-active modal-btn h-auto flex-1 cursor-pointer gap-2 whitespace-normal transition-all hover:brightness-115 disabled:opacity-60"
           >
-            <Camera className="h-6 w-6 shrink-0 text-gold" />
+            <Camera className="h-4 w-4 shrink-0 text-gold" />
             {uploading ? "Saving Photo..." : "Upload Your Own Photo"}
           </Button>
           <input
@@ -150,23 +150,23 @@ export function CoverEditionModal({
                 toast.success("Switched back to the default book cover.");
                 onClose();
               }}
-              className="gold-control inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[18px] font-bold transition-all hover:brightness-115"
+              className="gold-control modal-btn h-auto cursor-pointer gap-1.5 whitespace-normal transition-all hover:brightness-115"
             >
-              <RotateCcw className="h-5 w-5 shrink-0 text-gold" />
+              <RotateCcw className="h-4 w-4 shrink-0 text-gold" />
               Use Default Cover
             </Button>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-3">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <Button variant="ghost" disabled={savingSpine} onClick={() => spineInputRef.current?.click()}
-            className="gold-control h-auto min-h-[54px] whitespace-normal px-4 py-2 text-[18px] font-bold">
-            <Camera /> {savingSpine ? "Saving Spine…" : "Upload Actual Spine Photo"}
+            className="gold-control modal-btn h-auto cursor-pointer gap-1.5 whitespace-normal">
+            <Camera className="h-4 w-4 shrink-0 text-gold" /> {savingSpine ? "Saving Spine…" : "Upload Actual Spine Photo"}
           </Button>
           {record.customSpineUrl && <>
             <img src={record.customSpineUrl} alt={`${book.title} spine photo`} className="h-24 w-6 object-fill" />
-            <Button variant="ghost" onClick={() => onSelectSpine(book.id, null)} className="gold-control h-auto min-h-[48px] whitespace-normal text-[18px]">
-              <RotateCcw /> Reset Spine
+            <Button variant="ghost" onClick={() => onSelectSpine(book.id, null)} className="gold-control modal-btn h-auto cursor-pointer gap-1.5 whitespace-normal">
+              <RotateCcw className="h-4 w-4 shrink-0 text-gold" /> Reset Spine
             </Button>
           </>}
           <input ref={spineInputRef} type="file" accept="image/*" className="hidden" onChange={handleSpinePick} aria-label={`Upload spine photo for ${book.title}`} />
@@ -190,7 +190,7 @@ export function CoverEditionModal({
                 onClick={() => setFilter(tab.id)}
                 aria-pressed={filter === tab.id}
                 className={cn(
-                  "h-auto whitespace-normal min-h-[46px] cursor-pointer rounded-xl px-4 py-1.5 text-[18px] font-bold transition-all hover:brightness-115",
+                  "modal-btn h-auto cursor-pointer whitespace-normal transition-all hover:brightness-115",
                   filter === tab.id ? "gold-control-active" : "gold-control",
                 )}
               >

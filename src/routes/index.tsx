@@ -481,7 +481,7 @@ function BookcaseHome() {
             <div className="overflow-hidden border-x-4 border-wood-dark bg-wood-back">
               {showCustomShelves ? (
                 <>
-                  {state.shelves.map((shelf) => (
+                  {state.shelves.map((shelf, idx) => (
                     <WoodenShelfRow
                       key={shelf.id}
                       shelf={shelf}
@@ -489,6 +489,17 @@ function BookcaseHome() {
                       viewMode={state.viewMode}
                       searchActive={searchActive}
                       visibleBookIds={visibleBookIds}
+                      webCorner={
+                        idx === 0
+                          ? "top-left"
+                          : idx === 1
+                            ? "top-right-sm"
+                            : idx === 2
+                              ? "top-left-sm"
+                              : idx % 4 === 0
+                                ? "top-right-sm"
+                                : null
+                      }
                       onSelectBook={setSelectedBookId}
                       onSelectKnickKnack={(shelfId, itemId, customLabel, customImageUrl) =>
                         setManageKnick({

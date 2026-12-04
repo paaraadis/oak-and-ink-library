@@ -12,6 +12,7 @@ interface WoodenShelfRowProps {
   viewMode: ViewMode;
   searchActive: boolean;
   visibleBookIds: Set<string>;
+  webCorner?: "top-left" | "top-right" | "top-left-sm" | "top-right-sm" | null;
   onSelectBook: (bookId: string) => void;
   onSelectKnickKnack: (
     shelfId: string,
@@ -29,6 +30,7 @@ export function WoodenShelfRow({
   viewMode,
   searchActive,
   visibleBookIds,
+  webCorner = null,
   onSelectBook,
   onSelectKnickKnack,
   onAddKnickKnack,
@@ -77,6 +79,16 @@ export function WoodenShelfRow({
       {/* Recessed Oak Bay with Items Standing Directly on the Wooden Plank */}
       <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
         <GothicBaySpandrels />
+        {webCorner && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "css-spiderweb",
+              webCorner.startsWith("top-left") ? "css-spiderweb-tl" : "css-spiderweb-tr",
+              webCorner.endsWith("-sm") && "css-spiderweb-sm",
+            )}
+          />
+        )}
         {displayItems.length === 0 ? (
           <div className="flex min-h-[168px] items-center justify-center pb-6 text-center text-[18px] text-wood-text/80">
             {searchActive

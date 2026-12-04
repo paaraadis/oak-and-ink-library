@@ -643,3 +643,130 @@
 .gothic-arch-border {
   border-top: 1px solid oklch(0.79 0.14 84 / 35%);
 }
+
+/* Compact Pop-Out Buttons & Inputs Matching Main UI Controls */
+.gilded-dialog .modal-btn {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+}
+
+.gilded-dialog .modal-input {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .gilded-dialog .modal-btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.9375rem;
+  }
+
+  .gilded-dialog .modal-input {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 1rem;
+  }
+}
+
+/* Pure CSS Gothic Corner Spiderwebs for Bookshelf Bays */
+.css-spiderweb {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: 20;
+  width: 7.75rem;
+  height: 7.75rem;
+  opacity: 0.78;
+  background-image:
+    /* Radial silk anchor threads fanning from the corner */
+    conic-gradient(
+      from 90deg at 0% 0%,
+      oklch(0.94 0.025 84 / 52%) 0deg 1.1deg,
+      transparent 1.1deg 15deg,
+      oklch(0.94 0.025 84 / 46%) 15deg 16.1deg,
+      transparent 16.1deg 31.5deg,
+      oklch(0.94 0.025 84 / 50%) 31.5deg 32.6deg,
+      transparent 32.6deg 47.5deg,
+      oklch(0.94 0.025 84 / 44%) 47.5deg 48.6deg,
+      transparent 48.6deg 63.5deg,
+      oklch(0.94 0.025 84 / 48%) 63.5deg 64.6deg,
+      transparent 64.6deg 78.5deg,
+      oklch(0.94 0.025 84 / 42%) 78.5deg 79.6deg,
+      transparent 79.6deg 88.8deg,
+      oklch(0.94 0.025 84 / 46%) 88.8deg 90deg,
+      transparent 90deg
+    ),
+    /* Concave hanging cross-strands curving inward between corner edges */
+    radial-gradient(
+      circle at 118% 118%,
+      transparent 0% 65.5%,
+      oklch(0.94 0.025 84 / 46%) 65.5% 66.4%,
+      transparent 66.4% 71.8%,
+      oklch(0.94 0.025 84 / 40%) 71.8% 72.6%,
+      transparent 72.6% 78%,
+      oklch(0.94 0.025 84 / 38%) 78% 78.8%,
+      transparent 78.8% 84%,
+      oklch(0.94 0.025 84 / 36%) 84% 84.8%,
+      transparent 84.8% 89.8%,
+      oklch(0.94 0.025 84 / 32%) 89.8% 90.6%,
+      transparent 90.6% 94.8%,
+      oklch(0.94 0.025 84 / 28%) 94.8% 95.5%,
+      transparent 95.5%
+    ),
+    /* Subtle secondary silk wisp offset slightly for organic imperfection */
+    radial-gradient(
+      circle at 128% 108%,
+      transparent 0% 69%,
+      oklch(0.92 0.03 84 / 22%) 69% 69.8%,
+      transparent 69.8% 80.5%,
+      oklch(0.92 0.03 84 / 18%) 80.5% 81.3%,
+      transparent 81.3%
+    );
+  -webkit-mask-image: radial-gradient(
+    circle at 118% 118%,
+    transparent 0% 64.5%,
+    rgba(0, 0, 0, 0.72) 66.2%,
+    #000 72%
+  );
+  mask-image: radial-gradient(
+    circle at 118% 118%,
+    transparent 0% 64.5%,
+    rgba(0, 0, 0, 0.72) 66.2%,
+    #000 72%
+  );
+}
+
+.css-spiderweb-tl {
+  left: 0;
+}
+
+.css-spiderweb-tr {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.css-spiderweb-sm {
+  width: 6.25rem;
+  height: 6.25rem;
+  opacity: 0.7;
+}
+
+@media (min-width: 640px) {
+  .css-spiderweb {
+    width: 9rem;
+    height: 9rem;
+  }
+
+  .css-spiderweb-sm {
+    width: 7.25rem;
+    height: 7.25rem;
+  }
+}
