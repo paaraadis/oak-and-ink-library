@@ -644,34 +644,35 @@
   border-top: 1px solid oklch(0.79 0.14 84 / 35%);
 }
 
-/* Compact Pop-Out Buttons & Inputs Matching Main UI Controls */
+/* Mobile-Optimized Pop-Out Buttons & Inputs */
 .gilded-dialog .modal-btn {
-  min-height: 2.5rem;
-  border-radius: 0.5rem;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  min-height: 2.875rem;
+  border-radius: 0.625rem;
+  padding: 0.6rem 0.95rem;
+  font-size: 0.96875rem;
+  line-height: 1.3rem;
   font-weight: 700;
+  touch-action: manipulation;
 }
 
 .gilded-dialog .modal-input {
-  min-height: 2.5rem;
-  border-radius: 0.5rem;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.9375rem;
+  min-height: 2.875rem;
+  border-radius: 0.625rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 1rem;
   line-height: 1.35rem;
 }
 
 @media (min-width: 640px) {
   .gilded-dialog .modal-btn {
-    min-height: 2.75rem;
-    padding: 0.5rem 0.95rem;
-    font-size: 0.9375rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.05rem;
+    font-size: 1rem;
   }
 
   .gilded-dialog .modal-input {
-    min-height: 2.75rem;
-    padding: 0.5rem 0.9rem;
+    min-height: 3rem;
+    padding: 0.625rem 0.95rem;
     font-size: 1rem;
   }
 }

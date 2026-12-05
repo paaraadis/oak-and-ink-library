@@ -1,10 +1,9 @@
 import { Pencil, Sparkles } from "lucide-react";
 import { BookItem } from "@/components/BookItem";
-import { GothicBaySpandrels } from "@/components/GothicOrnaments";
-import { KnickKnackImage } from "@/components/KnickKnackArt";
+import { getKnickKnackSizeOption, KnickKnackImage } from "@/components/KnickKnackArt";
 import { BOOK_BY_ID } from "@/data/otherAuthorsBooks";
 import { cn } from "@/lib/utils";
-import type { BookUserRecord, BookcaseShelf, ShelfItem, ViewMode } from "@/data/types";
+import type { BookUserRecord, BookcaseShelf, KnickKnackSize, ShelfItem, ViewMode } from "@/data/types";
 
 interface WoodenShelfRowProps {
   shelf: BookcaseShelf;
@@ -19,6 +18,7 @@ interface WoodenShelfRowProps {
     itemId: string,
     customLabel: string,
     customImageUrl: string,
+    size: KnickKnackSize,
   ) => void;
   onAddKnickKnack: (shelf: BookcaseShelf) => void;
   onEditShelf: (shelf: BookcaseShelf) => void;
@@ -78,7 +78,6 @@ export function WoodenShelfRow({
 
       {/* Recessed Oak Bay with Items Standing Directly on the Wooden Plank */}
       <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
-        <GothicBaySpandrels />
         {webCorner && (
           <span
             aria-hidden="true"
@@ -105,6 +104,7 @@ export function WoodenShelfRow({
             {displayItems.map((item) => {
               if (item.type === "knick-knack") {
                 const label = item.customLabel || "My Knick-Knack";
+                const sizeOpt = getKnickKnackSizeOption(item.size);
                 return (
                   <button
                     key={item.id}
@@ -115,6 +115,7 @@ export function WoodenShelfRow({
                         item.id,
                         label,
                         item.customImageUrl,
+                        sizeOpt.value,
                       )
                     }
                     className={cn(
@@ -127,7 +128,7 @@ export function WoodenShelfRow({
                     <KnickKnackImage
                       imageUrl={item.customImageUrl}
                       label={label}
-                      className="h-[132px] max-w-[116px]"
+                      className={sizeOpt.shelfClass}
                     />
                   </button>
                 );

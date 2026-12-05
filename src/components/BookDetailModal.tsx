@@ -16,7 +16,6 @@ import {
 } from "@/components/BarcodeScannerModal";
 import { BookCoverArtwork } from "@/components/BookItem";
 import { CoverEditionModal } from "@/components/CoverEditionModal";
-import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord, BookcaseShelf, EditionStatus } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -77,7 +76,6 @@ export function BookDetailModal({
     <>
       <Dialog open={Boolean(book)} onOpenChange={(open) => !open && onClose()}>
         <DialogContent className="gilded-dialog max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
-          <GothicModalArchHeader />
           <DialogHeader className="text-left">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <div className="flex shrink-0 flex-col items-start gap-2">
@@ -144,7 +142,7 @@ export function BookDetailModal({
             </div>
           </DialogHeader>
 
-        <GothicFiligreeDivider className="my-1" />
+        <div className="my-1 border-t border-gold/25" />
 
         {/* Edition Status Selector */}
         <section className="mt-2 space-y-2">
@@ -158,20 +156,20 @@ export function BookDetailModal({
                   type="button"
                   onClick={() => onUpdateStatus(book.id, opt.value)}
                   className={cn(
-                    "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left transition-all hover:brightness-115",
+                    "flex min-h-[58px] cursor-pointer flex-col items-start justify-center rounded-[10px] px-3.5 py-2.5 text-left transition-all hover:brightness-115",
                     active && opt.value === "first-edition" && "gold-control-active",
                     active && opt.value === "placeholder" && "gold-control-placeholder",
                     active && opt.value === "not-owned" && "gold-control-active",
                     !active && "gold-control opacity-85 hover:opacity-100",
                   )}
                 >
-                  <span className="flex items-center gap-1.5 text-sm font-bold sm:text-[15px]">
+                  <span className="flex items-center gap-2 text-[15px] font-bold sm:text-base">
                     {opt.value === "first-edition" && <BookmarkCheck className="h-4 w-4 shrink-0 text-gold" />}
                     {opt.value === "placeholder" && <ShoppingBag className="h-4 w-4 shrink-0 text-gold" />}
                     {opt.value === "not-owned" && <XCircle className="h-4 w-4 shrink-0 text-gold" />}
                     {opt.label}
                   </span>
-                  <span className="mt-0.5 text-xs text-gilded-muted sm:text-[13px]">{opt.helper}</span>
+                  <span className="mt-0.5 text-[13px] text-gilded-muted sm:text-sm">{opt.helper}</span>
                 </button>
               );
             })}
@@ -273,7 +271,6 @@ export function BookDetailModal({
       {/* Full-Size Front Cover Lightbox */}
       <Dialog open={fullCoverOpen} onOpenChange={setFullCoverOpen}>
         <DialogContent className="gilded-dialog max-h-[94vh] max-w-md overflow-y-auto rounded-2xl p-6 text-center text-gilded-ink sm:p-6">
-          <GothicModalArchHeader className="pr-10" />
           <DialogHeader className="pr-10 text-center sm:text-center">
             <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
               {book.title}

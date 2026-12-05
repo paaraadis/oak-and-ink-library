@@ -18,10 +18,6 @@ import {
 } from "@/components/BarcodeScannerModal";
 import { BookDetailModal } from "@/components/BookDetailModal";
 import {
-  GothicBookcaseCrown,
-  GothicFiligreeDivider,
-} from "@/components/GothicOrnaments";
-import {
   AddKnickKnackModal,
   EditShelfModal,
   ManageKnickKnackModal,
@@ -35,6 +31,7 @@ import type {
   BookcaseShelf,
   BookcaseState,
   EditionStatus,
+  KnickKnackSize,
   SortMode,
 } from "@/data/types";
 import {
@@ -100,6 +97,7 @@ function BookcaseHome() {
     itemId: string;
     customLabel: string;
     customImageUrl: string;
+    size: KnickKnackSize;
   } | null>(null);
   const [shelfDialog, setShelfDialog] = useState<{
     shelf: BookcaseShelf | null;
@@ -221,7 +219,12 @@ function BookcaseHome() {
     updateState((prev) => moveShelfItem(prev, shelfId, itemId, direction));
   };
 
-  const handleAddKnickKnack = (shelfId: string, label: string, imageUrl: string) => {
+  const handleAddKnickKnack = (
+    shelfId: string,
+    label: string,
+    imageUrl: string,
+    size: KnickKnackSize = "medium",
+  ) => {
     updateState((prev) => ({
       ...prev,
       shelves: prev.shelves.map((s) =>
@@ -236,6 +239,7 @@ function BookcaseHome() {
                   kind: "custom" as const,
                   customLabel: label,
                   customImageUrl: imageUrl,
+                  size,
                 },
               ],
             }
@@ -245,11 +249,11 @@ function BookcaseHome() {
     toast.success("Knick-knack added to your wooden shelf.");
   };
 
-  const handleSaveCustomTrinket = (label: string, imageUrl: string) => {
+  const handleSaveCustomTrinket = (label: string, imageUrl: string, size: KnickKnackSize = "medium") => {
     updateState((prev) => ({
       ...prev,
       customTrinkets: [
-        { id: `trinket-${Date.now()}`, label, imageUrl },
+        { id: `trinket-${Date.now()}`, label, imageUrl, size },
         ...(prev.customTrinkets ?? []),
       ].slice(0, 20),
     }));
@@ -303,6 +307,25 @@ function BookcaseHome() {
       ),
     }));
     toast.success("Knick-knack removed from shelf.");
+  };
+
+  const handleUpdateKnickKnackSize = (shelfId: string, itemId: string, size: KnickKnackSize) => {
+    updateState((prev) => ({
+      ...prev,
+      shelves: prev.shelves.map((s) =>
+        s.id === shelfId
+          ? {
+              ...s,
+              items: s.items.map((item) =>
+                item.id === itemId && item.type === "knick-knack" ? { ...item, size } : item,
+              ),
+            }
+          : s,
+      ),
+    }));
+    setManageKnick((prev) =>
+      prev && prev.shelfId === shelfId && prev.itemId === itemId ? { ...prev, size } : prev,
+    );
   };
 
   const handleSaveShelfName = (shelfId: string | null, name: string) => {
@@ -471,10 +494,10 @@ function BookcaseHome() {
       </div>
 
       <main className="mx-auto max-w-6xl px-3 pt-6 sm:px-6">
-        {/* Carved Gothic Cathedral Oak Bookcase Container with Metallic Gold Trim */}
+        {/* Oak Bookcase Container with Metallic Gold Trim */}
         <div className="bookcase-shell gothic-bookcase-shell overflow-hidden rounded-2xl">
-          {/* Ornate Gothic Cathedral Arch & Rose-Window Crown Molding */}
-          <GothicBookcaseCrown />
+          {/* Clean Oak Crown Molding */}
+          <div className="bookcase-crown h-5 w-full border-b border-gold/40 sm:h-6" />
 
           {/* Vertical Wooden Left & Right Side Borders */}
           <div className="px-3 sm:px-6">
@@ -501,12 +524,13 @@ function BookcaseHome() {
                                 : null
                       }
                       onSelectBook={setSelectedBookId}
-                      onSelectKnickKnack={(shelfId, itemId, customLabel, customImageUrl) =>
+                      onSelectKnickKnack={(shelfId, itemId, customLabel, customImageUrl, size) =>
                         setManageKnick({
                           shelfId,
                           itemId,
                           customLabel,
                           customImageUrl,
+                          size,
                         })
                       }
                       onAddKnickKnack={(s) => setAddKnickDialog({ open: true, shelfId: s.id })}
@@ -556,10 +580,8 @@ function BookcaseHome() {
             </div>
           </div>
 
-          {/* Heavy Carved Gothic Base Plinth */}
-          <div className="bookcase-crown gothic-arch-border flex h-9 w-full items-center justify-center px-6 sm:h-11">
-            <GothicFiligreeDivider className="w-full max-w-lg text-gold/70" />
-          </div>
+          {/* Clean Oak Base Plinth */}
+          <div className="bookcase-crown gothic-arch-border h-5 w-full sm:h-6" />
         </div>
         {showCustomShelves && <div className="mt-6 overflow-hidden rounded-lg border border-gold/30">
           <UnplacedCatalogShelves books={unassignedBooks} records={state.records} viewMode="cover" emptyMessage="No unowned books match your search." onSelectBook={setSelectedBookId} />
@@ -604,6 +626,7 @@ function BookcaseHome() {
         target={manageKnick}
         shelves={state.shelves}
         onClose={() => setManageKnick(null)}
+        onUpdateSize={handleUpdateKnickKnackSize}
         onMove={handleMoveItem}
         onRemove={handleRemoveKnickKnack}
       />

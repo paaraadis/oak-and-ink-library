@@ -27,3 +27,7 @@
 - [x] Make filtered/sorted book rows horizontally swipeable like main shelves
 - [x] Rename app back to My Bookshelf and remove the icon beside the title
 - [x] Confirm uploaded knick-knacks sync across linked devices
+- [x] Add pure CSS spiderwebs to a few bookshelf corners
+- [x] Make pop-out buttons compact yet mobile-friendly (leaving main page buttons alone)
+- [ ] Remove cathedral details on bookshelf and pop-outs / settings while keeping the color scheme
+- [ ] Add size selection for knick-knacks (on upload/add and when editing placed items)

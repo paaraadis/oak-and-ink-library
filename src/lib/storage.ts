@@ -7,6 +7,7 @@ import type {
   CustomTrinket,
   EditionStatus,
   KnickKnackKind,
+  KnickKnackSize,
   ShelfItem,
   SortMode,
 } from "@/data/types";
@@ -17,6 +18,9 @@ const BACHMAN_LEGACY_IDS = new Set(["rb-rage", "rb-long-walk", "rb-roadwork", "r
 const canonicalBookId = (id: string) => BACHMAN_LEGACY_IDS.has(id) ? "rb-bachman-books" : id;
 
 const VALID_STATUSES: EditionStatus[] = ["first-edition", "placeholder", "not-owned"];
+const VALID_KNICK_KNACK_SIZES: KnickKnackSize[] = ["small", "medium", "large", "xlarge"];
+const parseKnickKnackSize = (value: unknown): KnickKnackSize | undefined =>
+  VALID_KNICK_KNACK_SIZES.includes(value as KnickKnackSize) ? (value as KnickKnackSize) : undefined;
 
 export function createInitialBookcaseState(): BookcaseState {
   return {
@@ -187,6 +191,7 @@ export function parseBackupJson(raw: string): BookcaseState | null {
           (it["customImageUrl"].startsWith("data:image/") ||
             it["customImageUrl"].startsWith("https://"))
         ) {
+          const size = parseKnickKnackSize(it["size"]);
           items.push({
             id: it["id"],
             type: "knick-knack",
@@ -196,6 +201,7 @@ export function parseBackupJson(raw: string): BookcaseState | null {
                 ? it["customLabel"].trim()
                 : "My Knick-Knack",
             customImageUrl: it["customImageUrl"],
+            ...(size ? { size } : {}),
           });
         }
       }
@@ -258,10 +264,12 @@ export function parseBackupJson(raw: string): BookcaseState | null {
           typeof t["imageUrl"] === "string" &&
           (t["imageUrl"].startsWith("data:image/") || t["imageUrl"].startsWith("https://"))
         ) {
+          const size = parseKnickKnackSize(t["size"]);
           customTrinkets.push({
             id: t["id"],
             label: t["label"].trim(),
             imageUrl: t["imageUrl"],
+            ...(size ? { size } : {}),
           });
         }
       }

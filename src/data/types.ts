@@ -12,10 +12,13 @@ export type ClothTone =
 
 export type KnickKnackKind = "custom";
 
+export type KnickKnackSize = "small" | "medium" | "large" | "xlarge";
+
 export interface CustomTrinket {
   id: string;
   label: string;
   imageUrl: string;
+  size?: KnickKnackSize;
 }
 
 export interface BookCatalogEntry {
@@ -45,6 +48,7 @@ export type ShelfItem =
       kind: KnickKnackKind;
       customLabel: string;
       customImageUrl: string;
+      size?: KnickKnackSize;
     };
 
 export interface BookcaseShelf {

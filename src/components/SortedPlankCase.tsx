@@ -1,5 +1,4 @@
 import { BookItem } from "@/components/BookItem";
-import { GothicBaySpandrels } from "@/components/GothicOrnaments";
 import type { BookCatalogEntry, BookUserRecord, ViewMode } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +51,6 @@ export function SortedPlankCase({
         rows.map((rowBooks, rowIdx) => (
           <div key={rowIdx}>
             <div className="bookcase-bay relative px-4 pt-7 pb-0 sm:px-6">
-              <GothicBaySpandrels />
               {rowIdx === 0 && <span aria-hidden="true" className="css-spiderweb css-spiderweb-tl" />}
               {rowIdx === 1 && <span aria-hidden="true" className="css-spiderweb css-spiderweb-tr css-spiderweb-sm" />}
               <div

@@ -11,7 +11,6 @@ import {
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
-import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, EditionStatus } from "@/data/types";
 import { lookupBookByIsbn, type IsbnLookupResult } from "@/lib/isbnLookup";
@@ -221,7 +220,6 @@ export function BarcodeScannerModal({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="gilded-dialog max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic flex items-center gap-2.5 text-2xl font-bold tracking-wide text-gilded-ink">
             <Barcode className="h-7 w-7 shrink-0 text-gold" />
@@ -232,7 +230,7 @@ export function BarcodeScannerModal({
           </DialogDescription>
         </DialogHeader>
 
-        <GothicFiligreeDivider />
+        <div className="border-t border-gold/25" />
 
         {/* Camera / Photo Action Buttons */}
         <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">

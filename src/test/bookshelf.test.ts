@@ -233,4 +233,31 @@ describe("Bachman omnibus migration", () => {
     expect(restored?.records["rb-bachman-books"]?.notes).toBe("Rage: Red jacket\nThe Long Walk: Signed copy");
     expect(restored?.records["rb-bachman-books"]?.status).toBe("first-edition");
   });
+
+  it("persists knick-knack sizes through backup restore and defaults legacy items safely", () => {
+    const restored = parseBackupJson(JSON.stringify({
+      version: 2,
+      viewMode: "spine",
+      shelves: [
+        {
+          id: "s1",
+          name: "Top",
+          items: [
+            { id: "k1", type: "knick-knack", kind: "custom", customLabel: "Mini Boat", customImageUrl: "data:image/png;base64,AA", size: "small" },
+            { id: "k2", type: "knick-knack", kind: "custom", customLabel: "Tall Statue", customImageUrl: "data:image/png;base64,BB", size: "xlarge" },
+            { id: "k3", type: "knick-knack", kind: "custom", customLabel: "Old Item", customImageUrl: "data:image/png;base64,CC" },
+          ],
+        },
+      ],
+      records: {},
+      customTrinkets: [
+        { id: "t1", label: "Mini Boat", imageUrl: "data:image/png;base64,AA", size: "small" },
+      ],
+    }));
+    const items = restored?.shelves[0]?.items ?? [];
+    expect(items[0]?.type === "knick-knack" ? items[0].size : null).toBe("small");
+    expect(items[1]?.type === "knick-knack" ? items[1].size : null).toBe("xlarge");
+    expect(items[2]?.type === "knick-knack" ? items[2].size : "missing").toBeUndefined();
+    expect(restored?.customTrinkets?.[0]?.size).toBe("small");
+  });
 });

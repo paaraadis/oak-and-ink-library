@@ -12,14 +12,15 @@ import {
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
-import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
+  getKnickKnackSizeOption,
+  KNICK_KNACK_SIZES,
   KnickKnackImage,
   compressUploadedTrinket,
 } from "@/components/KnickKnackArt";
-import type { BookcaseShelf, CustomTrinket } from "@/data/types";
+import type { BookcaseShelf, CustomTrinket, KnickKnackSize } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { DeviceSyncControls } from '@/components/DeviceSyncControls';
 import type { useBookcaseSync } from '@/hooks/use-bookcase-sync';
@@ -39,14 +40,15 @@ export function AddKnickKnackModal({
   initialShelfId: string | null;
   customTrinkets: CustomTrinket[];
   onClose: () => void;
-  onAdd: (shelfId: string, label: string, imageUrl: string) => void;
-  onSaveCustomTrinket: (label: string, imageUrl: string) => void;
+  onAdd: (shelfId: string, label: string, imageUrl: string, size: KnickKnackSize) => void;
+  onSaveCustomTrinket: (label: string, imageUrl: string, size: KnickKnackSize) => void;
   onDeleteSavedTrinket: (trinketId: string) => void;
 }) {
   const [selectedShelfId, setSelectedShelfId] = useState<string>(
     initialShelfId ?? shelves[0]?.id ?? "",
   );
   const [customName, setCustomName] = useState("");
+  const [selectedSize, setSelectedSize] = useState<KnickKnackSize>("medium");
   const [uploading, setUploading] = useState(false);
   const customFileRef = useRef<HTMLInputElement>(null);
 
@@ -54,6 +56,7 @@ export function AddKnickKnackModal({
     if (open) {
       setSelectedShelfId(initialShelfId ?? shelves[0]?.id ?? "");
       setCustomName("");
+      setSelectedSize("medium");
       setUploading(false);
     }
   }, [open, initialShelfId, shelves]);
@@ -71,8 +74,8 @@ export function AddKnickKnackModal({
     try {
       const dataUrl = await compressUploadedTrinket(file);
       const label = customName.trim() || file.name.replace(/\.[^.]+$/, "") || "My Knick-Knack";
-      onSaveCustomTrinket(label, dataUrl);
-      onAdd(activeShelf.id, label, dataUrl);
+      onSaveCustomTrinket(label, dataUrl, selectedSize);
+      onAdd(activeShelf.id, label, dataUrl, selectedSize);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not upload that knick-knack photo.");
@@ -84,7 +87,6 @@ export function AddKnickKnackModal({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="gilded-dialog max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             Add a Knick-Knack to {activeShelf.name}
@@ -94,7 +96,7 @@ export function AddKnickKnackModal({
           </DialogDescription>
         </DialogHeader>
 
-        <GothicFiligreeDivider />
+        <div className="border-t border-gold/25" />
 
         {shelves.length > 1 && (
           <div className="space-y-1.5">
@@ -121,6 +123,28 @@ export function AddKnickKnackModal({
             </div>
           </div>
         )}
+
+        <div className="space-y-1.5">
+          <span className="font-gothic block text-[15px] font-bold tracking-wide text-gold">
+            Display Size on Shelf
+          </span>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Knick-knack display size">
+            {KNICK_KNACK_SIZES.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={selectedSize === opt.value}
+                onClick={() => setSelectedSize(opt.value)}
+                className={cn(
+                  "modal-btn cursor-pointer transition-all hover:brightness-115",
+                  selectedSize === opt.value ? "gold-control-active" : "gold-control",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Upload Custom Knick-Knack Photo */}
         <div className="gilded-recessed-panel mt-1 space-y-3 rounded-xl border-dashed p-4">
@@ -180,7 +204,7 @@ export function AddKnickKnackModal({
                   <button
                     type="button"
                     onClick={() => {
-                      onAdd(activeShelf.id, item.label, item.imageUrl);
+                      onAdd(activeShelf.id, item.label, item.imageUrl, selectedSize);
                       onClose();
                     }}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 text-left transition-colors hover:bg-gold/10"
@@ -216,6 +240,7 @@ export function ManageKnickKnackModal({
   target,
   shelves,
   onClose,
+  onUpdateSize,
   onMove,
   onRemove,
 }: {
@@ -224,21 +249,24 @@ export function ManageKnickKnackModal({
     itemId: string;
     customLabel: string;
     customImageUrl: string;
+    size: KnickKnackSize;
   } | null;
   shelves: BookcaseShelf[];
   onClose: () => void;
+  onUpdateSize: (shelfId: string, itemId: string, size: KnickKnackSize) => void;
   onMove: (shelfId: string, itemId: string, direction: -1 | 1) => void;
   onRemove: (shelfId: string, itemId: string) => void;
 }) {
   if (!target) return null;
   const shelf = shelves.find((s) => s.id === target.shelfId);
   const idx = shelf ? shelf.items.findIndex((i) => i.id === target.itemId) : -1;
-  if (!shelf || idx < 0) return null;
+  const currentItem = shelf && idx >= 0 ? shelf.items[idx] : undefined;
+  if (!shelf || idx < 0 || !currentItem || currentItem.type !== "knick-knack") return null;
+  const activeSize = getKnickKnackSizeOption(currentItem.size ?? target.size);
 
   return (
     <Dialog open={Boolean(target)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="gilded-dialog max-w-md rounded-2xl p-6 text-gilded-ink">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             {target.customLabel}
@@ -247,12 +275,33 @@ export function ManageKnickKnackModal({
             Spot {idx + 1} of {shelf.items.length} on {shelf.name}
           </DialogDescription>
         </DialogHeader>
-        <div className="bookcase-bay my-2 flex justify-center rounded-xl border border-gold/35 p-4">
+        <div className="bookcase-bay my-2 flex min-h-[196px] items-end justify-center rounded-xl border border-gold/35 p-4">
           <KnickKnackImage
             imageUrl={target.customImageUrl}
             label={target.customLabel}
-            className="shelf-trinket-shadow h-36 w-36"
+            className={cn("shelf-trinket-shadow transition-all", activeSize.previewClass)}
           />
+        </div>
+        <div className="space-y-1.5">
+          <span className="font-gothic block text-[15px] font-bold tracking-wide text-gold">
+            Display Size
+          </span>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Change knick-knack size">
+            {KNICK_KNACK_SIZES.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={activeSize.value === opt.value}
+                onClick={() => onUpdateSize(shelf.id, target.itemId, opt.value)}
+                className={cn(
+                  "modal-btn cursor-pointer px-2 transition-all hover:brightness-115",
+                  activeSize.value === opt.value ? "gold-control-active" : "gold-control",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -326,7 +375,6 @@ export function EditShelfModal({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="gilded-dialog max-w-md rounded-2xl p-6 text-gilded-ink">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             {isNew ? "Add a Wooden Shelf" : "Edit Shelf"}
@@ -336,7 +384,7 @@ export function EditShelfModal({
           </DialogDescription>
         </DialogHeader>
 
-        <GothicFiligreeDivider />
+        <div className="border-t border-gold/25" />
 
         <form onSubmit={handleSubmit} className="mt-2 space-y-4">
           <div>
@@ -439,7 +487,6 @@ export function SettingsModal({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="gilded-dialog max-h-[90dvh] max-w-lg overflow-y-auto rounded-2xl p-4 text-gilded-ink sm:p-6">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink">
             My Bookshelf Settings
@@ -449,7 +496,7 @@ export function SettingsModal({
           </DialogDescription>
         </DialogHeader>
 
-        <GothicFiligreeDivider />
+        <div className="border-t border-gold/25" />
 
         <div className="mt-2.5 space-y-2.5">
           <DeviceSyncControls sync={sync} />

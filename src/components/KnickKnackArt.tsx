@@ -1,4 +1,21 @@
+import type { KnickKnackSize } from "@/data/types";
 import { cn } from "@/lib/utils";
+
+export const KNICK_KNACK_SIZES: {
+  value: KnickKnackSize;
+  label: string;
+  shelfClass: string;
+  previewClass: string;
+}[] = [
+  { value: "small", label: "Small", shelfClass: "h-[76px] max-w-[72px]", previewClass: "h-20 w-20" },
+  { value: "medium", label: "Medium", shelfClass: "h-[124px] max-w-[112px]", previewClass: "h-28 w-28" },
+  { value: "large", label: "Large", shelfClass: "h-[172px] max-w-[152px]", previewClass: "h-36 w-36" },
+  { value: "xlarge", label: "Extra Large", shelfClass: "h-[218px] max-w-[196px]", previewClass: "h-44 w-44" },
+];
+
+export function getKnickKnackSizeOption(size?: KnickKnackSize) {
+  return KNICK_KNACK_SIZES.find((opt) => opt.value === size) ?? KNICK_KNACK_SIZES[1]!;
+}
 
 export function KnickKnackImage({
   imageUrl,
@@ -39,7 +56,7 @@ export function compressUploadedTrinket(file: File): Promise<string> {
       const img = new Image();
       img.onerror = () => reject(new Error("That file could not be opened as an image."));
       img.onload = () => {
-        const maxDim = 320;
+        const maxDim = 400;
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         const width = Math.max(1, Math.round(img.width * scale));
         const height = Math.max(1, Math.round(img.height * scale));

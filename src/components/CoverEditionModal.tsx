@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { GothicFiligreeDivider, GothicModalArchHeader } from "@/components/GothicOrnaments";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { BookCatalogEntry, BookUserRecord } from "@/data/types";
@@ -110,7 +109,6 @@ export function CoverEditionModal({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="gilded-dialog max-h-[92vh] max-w-3xl overflow-y-auto rounded-2xl p-6 text-gilded-ink sm:p-7">
-        <GothicModalArchHeader />
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="font-gothic text-2xl font-bold tracking-wide text-gilded-ink sm:text-3xl">
             Choose Cover Edition for {book.title}
@@ -120,7 +118,7 @@ export function CoverEditionModal({
           </DialogDescription>
         </DialogHeader>
 
-        <GothicFiligreeDivider />
+        <div className="border-t border-gold/25" />
 
         {/* Upload Your Own Photo + Reset */}
         <div className="mt-2 flex flex-wrap gap-2">
